@@ -439,16 +439,6 @@
        !items.includes("米飯") &&
        !items.includes("蔥花")
    },
-   {
-     id: "dark-cuisine-chaos",
-     name: "實驗室黑暗料理",
-     desc: "甜鹹混搭或火候失控的神秘產物，勇氣可嘉但味道難測。",
-     match: (items, method, duration) => {
-       const hasSweet = items.includes("糖") || items.includes("黑糖") || items.includes("紅茶") || items.includes("牛奶");
-       const hasSavory = items.includes("鹽") || items.includes("番茄") || items.includes("米飯") || items.includes("蔥花");
-       return (hasSweet && hasSavory) || (method === "烘烤" && duration >= 12);
-     }
-   },
     ];
 
     const defaultState = {
