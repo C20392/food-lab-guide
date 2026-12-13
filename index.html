@@ -363,7 +363,10 @@
       "食用油",
       "番茄",
       "米飯",
-      "蔥花"
+      "蔥花",
+      "紅茶",
+      "牛奶",
+      "黑糖"
     ];
 
     const RECIPES = [
@@ -416,6 +419,36 @@
           items.includes("糖") &&
           method === "蒸煮"
       }
+         {
+     id: "bubble-tea",
+     name: "黑糖珍珠奶茶",
+     desc: "Q彈甜香配搭茶底與奶香，手搖飲品界的經典代表。",
+     match: (items) =>
+       items.includes("紅茶") &&
+       items.includes("牛奶") &&
+       (items.includes("黑糖") || items.includes("糖") || items.includes("澱粉"))
+   },
+   {
+     id: "milk-tea",
+     name: "香濃港式奶茶",
+     desc: "茶味突出、口感滑順，配搭得宜就會飲出茶餐廳風味。",
+     match: (items) =>
+       items.includes("紅茶") &&
+       items.includes("牛奶") &&
+       !items.includes("番茄") &&
+       !items.includes("米飯") &&
+       !items.includes("蔥花")
+   },
+   {
+     id: "dark-cuisine-chaos",
+     name: "實驗室黑暗料理",
+     desc: "甜鹹混搭或火候失控的神秘產物，勇氣可嘉但味道難測。",
+     match: (items, method, duration) => {
+       const hasSweet = items.includes("糖") || items.includes("黑糖") || items.includes("紅茶") || items.includes("牛奶");
+       const hasSavory = items.includes("鹽") || items.includes("番茄") || items.includes("米飯") || items.includes("蔥花");
+       return (hasSweet && hasSavory) || (method === "烘烤" && duration >= 12);
+     }
+   },
     ];
 
     const defaultState = {
