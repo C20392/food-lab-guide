@@ -3,631 +3,1474 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>食物實驗圖鑑</title>
+  <title>食物實驗圖鑑 Food Lab Guide</title>
+  <!-- Load Inter and Noto Sans TC for clear formal Traditional Chinese typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS for responsive layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            paper: '#f6f1e7',
+            paperCard: '#fffdf9',
+            paperMuted: '#ede4d5',
+            ink: '#241f1a',
+            inkSubtle: '#645a4f',
+            terracotta: '#c45830',
+            terracottaDark: '#9e4120',
+            terracottaSoft: '#fbece5',
+            herb: '#28774d',
+            herbSoft: '#e4f3eb',
+            line: '#dfd4c2'
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #faf5eb;
-      --card: #ffffff;
-      --ink: #2b2118;
-      --muted: #6e5c4c;
-      --accent: #d96b27;
-      --accent-dark: #b35216;
-      --soft: #f3e8d6;
-      --border: #e3d3bc;
-      --success: #2c7a4b;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    /* Custom visual polish and subtle motion for interactive controls */
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
+      background-color: #f6f1e7;
+      color: #241f1a;
+      font-family: "Noto Sans TC", "Inter", system-ui, sans-serif;
     }
 
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 18px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .header-inner {
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.25rem;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--soft);
-      color: var(--ink);
-      padding: 7px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    main {
-      max-width: 820px;
-      margin: 18px auto;
-      padding: 0 16px 40px;
-    }
-
-    .panel {
-      display: none;
-    }
-
-    .panel.active {
-      display: block;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 8px rgba(43, 33, 24, 0.04);
-    }
-
-    .card h2 {
-      margin: 0 0 10px;
-      font-size: 1.08rem;
-    }
-
-    .slots {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 560px) {
-      .slots {
-        grid-template-columns: repeat(2, 1fr);
+    @keyframes cardEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(6px) scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
       }
     }
 
-    .slot {
-      border: 2px dashed var(--border);
-      border-radius: 12px;
-      padding: 12px 8px;
-      text-align: center;
-      background: #fffcf7;
-      min-height: 82px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+    .animate-enter {
+      animation: cardEnter 0.2s ease-out forwards;
     }
 
-    .slot.filled {
-      border-style: solid;
-      border-color: var(--accent);
-      background: var(--soft);
+    .press-control {
+      transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
-    .slot-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .slot-item {
-      font-weight: 700;
-      font-size: 0.98rem;
-      margin-top: 2px;
-    }
-
-    .ingredients-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .ing-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--ink);
-      padding: 8px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-
-    .ing-btn:hover {
-      background: var(--soft);
-    }
-
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    @media (max-width: 560px) {
-      .controls {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--muted);
-    }
-
-    select, input[type="range"] {
-      width: 100%;
-    }
-
-    select {
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 0.92rem;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-dark);
-    }
-
-    .btn-secondary {
-      background: var(--soft);
-      color: var(--ink);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .result-box {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 12px;
-      background: #fff9ef;
-      border: 1px solid var(--border);
-    }
-
-    .result-title {
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: var(--success);
-      margin-bottom: 4px;
-    }
-
-    .dex-list, .note-list {
-      display: grid;
-      gap: 10px;
-      max-height: 460px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .dex-item, .note-item {
-      border: 1px solid var(--border);
-      background: #fffcf7;
-      border-radius: 10px;
-      padding: 12px;
-    }
-
-    .dex-item.locked {
-      opacity: 0.65;
-      background: #f5f2ed;
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.76rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--soft);
-      color: var(--muted);
-      margin-left: 6px;
+    .press-control:active {
+      transform: scale(0.97);
     }
   </style>
 </head>
-<body>
-  <header>
-    <div class="header-inner">
-      <h1>🍳 食物實驗圖鑑</h1>
-      <nav class="tabs" aria-label="主要分頁">
-        <button class="tab-btn active" data-tab="cook">烹調台</button>
-        <button class="tab-btn" data-tab="dex">圖鑑</button>
-        <button class="tab-btn" data-tab="notes">筆記</button>
+<body class="min-h-screen flex flex-col bg-paper text-ink antialiased selection:bg-terracottaSoft selection:text-terracottaDark">
+  <!-- Top Header and Navigation Tabs -->
+  <header class="sticky top-0 z-20 bg-paperCard/95 backdrop-blur border-b border-line shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Custom Inline SVG Laboratory Flask Emblem -->
+        <div class="w-10 h-10 rounded-xl bg-terracottaSoft border border-terracotta/30 flex items-center justify-center text-terracotta shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 2v7.31l-5.6 9.33A2 2 0 0 0 6.11 22h11.78a2 2 0 0 0 1.71-3.36L14 9.31V2" />
+            <path d="M8.5 2h7" />
+            <path d="M7 15h10" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-ink">食物實驗圖鑑 Food Lab Guide</h1>
+          <p class="text-xs text-inkSubtle">原料加工（糖分精煉、磨粉、榨汁機）、八種烹調方式與一至三十分鐘實驗</p>
+        </div>
+      </div>
+
+      <!-- Primary Tabs: 實驗室, 圖鑑, 筆記 -->
+      <nav class="flex items-center gap-1.5 bg-paperMuted p-1 rounded-2xl border border-line" role="tablist" aria-label="主要功能分頁">
+        <button
+          id="tab-lab"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-lab"
+          data-tab="lab"
+          class="tab-btn press-control flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-semibold bg-terracotta text-white shadow-sm cursor-pointer"
+        >
+          實驗室
+        </button>
+        <button
+          id="tab-dex"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-dex"
+          data-tab="dex"
+          class="tab-btn press-control flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-medium text-inkSubtle hover:text-ink cursor-pointer"
+        >
+          圖鑑
+        </button>
+        <button
+          id="tab-notes"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-notes"
+          data-tab="notes"
+          class="tab-btn press-control flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-medium text-inkSubtle hover:text-ink cursor-pointer"
+        >
+          筆記
+        </button>
       </nav>
     </div>
   </header>
 
-  <main>
-    <!-- 烹調台 -->
-    <section id="panel-cook" class="panel active">
-      <div class="card">
-        <h2>4 格食材槽（點擊已放入食材可移除）</h2>
-        <div class="slots" id="slots"></div>
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Panel 1: 實驗室 -->
+    <section id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" class="panel-section block">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+        <!-- Left Column: Ingredients & Sugar Transformation Chain -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-paperCard border border-line rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h2 class="text-base sm:text-lg font-bold text-ink">一、選取天然原料</h2>
+              <span id="selected-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-paperMuted text-inkSubtle border border-line">
+                已選 0 項
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-inkSubtle mb-4">
+              原料架僅提供未加工之天然食材（含「水」）。紅糖、黑糖、白糖、麵粉與鮮榨果汁須透過下方加工設備製成後選用。
+            </p>
 
-        <h2>選擇食材</h2>
-        <div class="ingredients-grid" id="ingredients"></div>
+            <!-- Immediately Rendered Raw Ingredient Buttons -->
+            <div id="ingredients-list" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5" aria-label="天然原料清單"></div>
 
-        <div class="controls">
-          <div>
-            <label for="method">烹調方式</label>
-            <select id="method">
-              <option value="慢炒">慢炒</option>
-              <option value="大火快炒">大火快炒</option>
-              <option value="蒸煮">蒸煮</option>
-              <option value="烘烤">烘烤</option>
-            </select>
+            <!-- Crafted / Processed Pantry -->
+            <div class="mb-5 pt-4 border-t border-line">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="text-sm font-bold text-ink">已製成材料（加工儲藏架）</h3>
+                <span id="crafted-count-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-herbSoft text-herb border border-herb/30">
+                  已製成 0 / 6 項
+                </span>
+              </div>
+              <p class="text-xs text-inkSubtle mb-3">
+                經糖分精煉、磨粉或榨汁機製成之材料會顯示於此處，點選即可加入實驗配方。
+              </p>
+              <div id="crafted-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" aria-label="已製成材料清單"></div>
+            </div>
+
+            <!-- Selected Ingredients Preview -->
+            <div class="p-3.5 rounded-xl bg-paperMuted/80 border border-line">
+              <div class="text-xs font-semibold text-inkSubtle mb-1">目前選取材料</div>
+              <div id="selected-preview" class="text-sm font-semibold text-ink">無（未選取任何材料）</div>
+            </div>
           </div>
-          <div>
-            <label for="duration">烹調時間：<span id="duration-val">5</span> 分鐘</label>
-            <input id="duration" type="range" min="1" max="15" value="5" />
+
+          <!-- Dedicated Processing Stations: Sugar Refinement, Milling, and Juicer -->
+          <div class="bg-paperCard border border-line rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+            <div>
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+                <h2 class="text-base sm:text-lg font-bold text-ink">加工設備區（精煉糖・磨粉・榨汁機）</h2>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-herbSoft text-herb border border-herb/30 self-start sm:self-auto">
+                  原料轉化工作台
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-inkSubtle">
+                請先於上方選取對應之來源材料，再啟動糖分精煉、磨粉或榨汁機工序，即可製成進階食材。
+              </p>
+            </div>
+
+            <!-- Station A: Sugar Refinement Pipeline -->
+            <div class="p-4 rounded-xl bg-paper/70 border border-line">
+              <div class="text-xs font-bold text-ink mb-2.5">1. 糖分精煉工序（甘蔗 → 紅糖 → 黑糖 → 白糖）</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3" aria-label="糖分轉化階段">
+                <div class="p-2 rounded-xl border border-herb/40 bg-herbSoft/60 text-center">
+                  <div class="text-[11px] font-bold text-herb">第一階</div>
+                  <div class="text-xs sm:text-sm font-bold text-ink">甘蔗</div>
+                </div>
+                <div class="p-2 rounded-xl border border-orange-300 bg-orange-50/70 text-center">
+                  <div class="text-[11px] font-bold text-orange-800">第二階</div>
+                  <div class="text-xs sm:text-sm font-bold text-ink">紅糖</div>
+                </div>
+                <div class="p-2 rounded-xl border border-stone-400 bg-stone-100 text-center">
+                  <div class="text-[11px] font-bold text-stone-800">第三階</div>
+                  <div class="text-xs sm:text-sm font-bold text-ink">黑糖</div>
+                </div>
+                <div class="p-2 rounded-xl border border-neutral-300 bg-neutral-50 text-center">
+                  <div class="text-[11px] font-bold text-neutral-700">第四階</div>
+                  <div class="text-xs sm:text-sm font-bold text-ink">白糖</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button
+                  id="transform-to-red-btn"
+                  type="button"
+                  class="press-control px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-orange-100 hover:bg-orange-200 text-orange-950 border border-orange-300 cursor-pointer"
+                >
+                  甘蔗 → 紅糖
+                </button>
+                <button
+                  id="transform-to-black-btn"
+                  type="button"
+                  class="press-control px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-200 hover:bg-stone-300 text-stone-900 border border-stone-400 cursor-pointer"
+                >
+                  紅糖 → 黑糖
+                </button>
+                <button
+                  id="transform-to-white-btn"
+                  type="button"
+                  class="press-control px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 cursor-pointer"
+                >
+                  黑糖 → 白糖
+                </button>
+              </div>
+            </div>
+
+            <!-- Station B: Flour Milling & Juicer (榨汁機) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-4 rounded-xl bg-paper/70 border border-line flex flex-col justify-between gap-2.5">
+                <div>
+                  <div class="text-xs font-bold text-ink mb-1">2. 穀物磨粉（小麥 → 麵粉）</div>
+                  <p class="text-xs text-inkSubtle">選取「小麥」後研磨，可製成烘焙與麵食所需之「麵粉」。</p>
+                </div>
+                <button
+                  id="mill-wheat-btn"
+                  type="button"
+                  class="press-control w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 cursor-pointer"
+                >
+                  研磨：小麥 → 麵粉
+                </button>
+              </div>
+
+              <div class="p-4 rounded-xl bg-paper/70 border border-line flex flex-col justify-between gap-2.5">
+                <div>
+                  <div class="flex items-center gap-1.5 text-xs font-bold text-ink mb-1">
+                    <svg class="w-4 h-4 text-terracotta shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M8 3h8l1 6H7l1-6z" />
+                      <path d="M7 9h10v7a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V9z" />
+                      <path d="M6 21h12" />
+                    </svg>
+                    <span>3. 榨汁機（鮮榨果汁）</span>
+                  </div>
+                  <p class="text-xs text-inkSubtle">選取「甘蔗」或「番茄」啟動榨汁機，可榨出新鮮原汁。</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    id="juice-sugarcane-btn"
+                    type="button"
+                    class="press-control px-2.5 py-2 rounded-xl text-xs font-semibold bg-lime-100 hover:bg-lime-200 text-lime-950 border border-lime-300 cursor-pointer"
+                  >
+                    榨汁機：甘蔗汁
+                  </button>
+                  <button
+                    id="juice-tomato-btn"
+                    type="button"
+                    class="press-control px-2.5 py-2 rounded-xl text-xs font-semibold bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 cursor-pointer"
+                  >
+                    榨汁機：番茄汁
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="sugar-transform-status" class="text-xs sm:text-sm text-inkSubtle bg-paper/80 border border-line rounded-xl px-3.5 py-2.5">
+              尚未執行加工工序。可先選取「甘蔗」、「小麥」或「番茄」，再點選上方對應設備進行轉化。
+            </div>
           </div>
         </div>
 
-        <div class="actions">
-          <button class="btn-primary" id="cook-btn">開始烹調</button>
-          <button class="btn-secondary" id="clear-btn">清空食材槽</button>
-        </div>
+        <!-- Right Column: Cooking Method & 1-30 Minute Time Controls -->
+        <div class="lg:col-span-5 bg-paperCard border border-line rounded-2xl p-5 sm:p-6 shadow-sm">
+          <h2 class="text-base sm:text-lg font-bold text-ink mb-4">二、烹調方式與時間</h2>
 
-        <div class="result-box" id="result-box">
-          <div class="result-title">準備實驗</div>
-          <div>放入最多 4 種食材，調整烹調方式與時間後按下「開始烹調」。</div>
+          <div class="space-y-4">
+            <div>
+              <label for="method-select" class="block text-sm font-medium text-inkSubtle mb-1.5">
+                烹調方式
+              </label>
+              <select
+                id="method-select"
+                class="w-full rounded-xl border border-line bg-paperCard px-3.5 py-2.5 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta"
+              >
+                <option value="常溫">常溫</option>
+                <option value="沖泡">沖泡</option>
+                <option value="烹煮">烹煮</option>
+                <option value="烘焙">烘焙</option>
+                <option value="蒸">蒸</option>
+                <option value="炸">炸</option>
+                <option value="水煮">水煮</option>
+                <option value="炒">炒</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label for="time-minutes-input" class="block text-sm font-medium text-inkSubtle">
+                  烹調時間（一至三十分鐘）
+                </label>
+                <span id="time-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-terracottaSoft text-terracotta border border-terracotta/25">
+                  8 分鐘
+                </span>
+              </div>
+
+              <!-- Stepper + Range Slider + Numeric Input (1 to 30 minutes) -->
+              <div class="flex items-center gap-2 mb-2.5">
+                <button
+                  id="step-minus-btn"
+                  type="button"
+                  aria-label="減少一分鐘"
+                  class="press-control w-9 h-9 rounded-xl bg-paperMuted hover:bg-terracottaSoft text-ink font-bold text-base border border-line flex items-center justify-center shrink-0 cursor-pointer"
+                >
+                  −
+                </button>
+                <input
+                  id="time-range-slider"
+                  type="range"
+                  min="1"
+                  max="30"
+                  step="1"
+                  value="8"
+                  aria-label="烹調時間滑桿（一至三十分鐘）"
+                  class="flex-1 accent-terracotta cursor-pointer"
+                />
+                <button
+                  id="step-plus-btn"
+                  type="button"
+                  aria-label="增加一分鐘"
+                  class="press-control w-9 h-9 rounded-xl bg-paperMuted hover:bg-terracottaSoft text-ink font-bold text-base border border-line flex items-center justify-center shrink-0 cursor-pointer"
+                >
+                  +
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <input
+                    id="time-minutes-input"
+                    type="number"
+                    min="1"
+                    max="30"
+                    step="1"
+                    value="8"
+                    aria-label="烹調時間分鐘數（一至三十）"
+                    class="w-16 rounded-xl border border-line bg-paperCard px-2 py-2 text-sm font-semibold text-ink text-center focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta"
+                  />
+                  <span class="text-xs font-medium text-inkSubtle">分</span>
+                </div>
+              </div>
+
+              <!-- Quick Minute Presets within 1–30 -->
+              <div class="flex flex-wrap gap-1.5" role="group" aria-label="快速分鐘預設">
+                <button type="button" data-preset-min="1" class="time-preset-btn press-control px-2.5 py-1 rounded-lg text-xs font-medium bg-paperMuted hover:bg-terracottaSoft text-ink border border-line cursor-pointer">1分</button>
+                <button type="button" data-preset-min="5" class="time-preset-btn press-control px-2.5 py-1 rounded-lg text-xs font-medium bg-paperMuted hover:bg-terracottaSoft text-ink border border-line cursor-pointer">5分</button>
+                <button type="button" data-preset-min="8" class="time-preset-btn press-control px-2.5 py-1 rounded-lg text-xs font-semibold bg-terracotta text-white border border-terracottaDark cursor-pointer">8分</button>
+                <button type="button" data-preset-min="10" class="time-preset-btn press-control px-2.5 py-1 rounded-lg text-xs font-medium bg-paperMuted hover:bg-terracottaSoft text-ink border border-line cursor-pointer">10分</button>
+                <button type="button" data-preset-min="15" class="time-preset-btn press-control px-2.5 py-1 rounded-lg text-xs font-medium bg-paperMuted hover:bg-terracottaSoft text-ink border border-line cursor-pointer">15分</button>
+                <button type="button" data-preset-min="20" class="time-preset-btn press-control px-2.5 py-1 rounded-lg text-xs font-medium bg-paperMuted hover:bg-terracottaSoft text-ink border border-line cursor-pointer">20分</button>
+                <button type="button" data-preset-min="30" class="time-preset-btn press-control px-2.5 py-1 rounded-lg text-xs font-medium bg-paperMuted hover:bg-terracottaSoft text-ink border border-line cursor-pointer">30分</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Experiment Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-2.5 mt-5">
+            <button
+              id="cook-btn"
+              type="button"
+              class="press-control flex-1 px-5 py-3 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-semibold text-sm shadow-md shadow-terracotta/20 border border-terracottaDark/20 cursor-pointer"
+            >
+              開始實驗
+            </button>
+            <button
+              id="clear-btn"
+              type="button"
+              class="press-control px-4 py-3 rounded-xl bg-paperMuted hover:bg-line/70 text-ink font-medium text-sm border border-line cursor-pointer"
+            >
+              清除選取
+            </button>
+          </div>
+
+          <!-- Result Output Box -->
+          <div
+            id="result-box"
+            role="status"
+            aria-live="polite"
+            class="mt-5 p-4 rounded-xl border border-line bg-paper/80"
+          >
+            <div id="result-title" class="text-sm sm:text-base font-bold text-ink mb-1">
+              準備進行實驗
+            </div>
+            <div id="result-desc" class="text-xs sm:text-sm text-inkSubtle leading-relaxed">
+              請選取食材、烹調方式與一至三十分鐘時間，再按下「開始實驗」。
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 圖鑑 -->
-    <section id="panel-dex" class="panel">
-      <div class="card">
-        <h2>菜式圖鑑（已解鎖 <span id="unlocked-count">0</span> / <span id="total-count">0</span>）</h2>
-        <div class="dex-list" id="dex-list"></div>
+    <!-- Panel 2: 圖鑑 -->
+    <section id="panel-dex" role="tabpanel" aria-labelledby="tab-dex" class="panel-section hidden">
+      <div class="bg-paperCard border border-line rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-5 border-b border-line">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-ink">
+              菜式圖鑑 <span id="dex-counter" class="ml-1.5 text-sm font-semibold px-3 py-1 rounded-full bg-terracottaSoft text-terracotta border border-terracotta/25">0 / 12</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-inkSubtle mt-1">
+              圖鑑共收錄十二款菜式，符合材料組合、烹調方式與指定分鐘範圍即可解鎖。
+            </p>
+          </div>
+
+          <button
+            id="reset-progress-btn"
+            type="button"
+            class="press-control px-4 py-2.5 rounded-xl bg-paperMuted hover:bg-terracottaSoft hover:text-terracottaDark hover:border-terracotta/40 text-ink text-sm font-medium border border-line cursor-pointer self-start sm:self-auto"
+          >
+            重設進度
+          </button>
+        </div>
+
+        <!-- Inline Reset Confirmation Banner -->
+        <div
+          id="reset-confirm-banner"
+          class="hidden mb-5 p-4 rounded-xl bg-terracottaSoft border border-terracotta/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 animate-enter"
+        >
+          <div class="text-sm text-ink font-medium">
+            確定要清除所有已解鎖菜式與實驗筆記紀錄嗎？此操作無法復原。
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              id="confirm-reset-yes"
+              type="button"
+              class="press-control px-3.5 py-2 rounded-lg bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-semibold cursor-pointer"
+            >
+              確認重設
+            </button>
+            <button
+              id="confirm-reset-cancel"
+              type="button"
+              class="press-control px-3.5 py-2 rounded-lg bg-paperCard hover:bg-paperMuted text-ink text-xs sm:text-sm font-medium border border-line cursor-pointer"
+            >
+              取消
+            </button>
+          </div>
+        </div>
+
+        <div id="dex-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
     </section>
 
-    <!-- 筆記 -->
-    <section id="panel-notes" class="panel">
-      <div class="card">
-        <h2>實驗筆記與提示</h2>
-        <p style="margin-top:0;color:var(--muted);font-size:0.92rem;">
-          每次烹調紀錄都會自動保存在你的瀏覽器本機（<code>localStorage</code>）。經典菜式「三不沾」講求蛋香、澱粉比例、少許調味與溫和火候。
-        </p>
-        <div class="note-list" id="note-list"></div>
-        <div class="actions">
-          <button class="btn-secondary" id="reset-save-btn">重設本機進度</button>
+    <!-- Panel 3: 筆記 -->
+    <section id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" class="panel-section hidden">
+      <div class="bg-paperCard border border-line rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-line">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-ink">實驗筆記</h2>
+            <p class="text-xs sm:text-sm text-inkSubtle mt-0.5">
+              完整保存每次實驗之食材、糖分轉化、烹調方式、時間與結果。
+            </p>
+          </div>
+          <span id="notes-count-badge" class="text-xs font-medium px-3 py-1 rounded-full bg-paperMuted text-inkSubtle border border-line">
+            0 則紀錄
+          </span>
         </div>
+
+        <div id="notes-list" class="divide-y divide-line"></div>
       </div>
     </section>
   </main>
 
-  <script>
-    const STORAGE_KEY = "food_lab_guide_v1";
+  <footer class="border-t border-line bg-paperCard/70 py-4 px-4 text-center text-xs text-inkSubtle">
+    食物實驗圖鑑 Food Lab Guide · 實驗紀錄與圖鑑進度自動儲存於本機瀏覽器（localStorage）
+  </footer>
 
-    const INGREDIENTS = [
-      "雞蛋",
-      "澱粉",
-      "鹽",
-      "糖",
-      "食用油",
-      "番茄",
-      "米飯",
-      "蔥花",
-      "紅茶",
-      "牛奶",
-      "黑糖"
+  <script>
+    const STORAGE_KEY = "food_lab_guide_prose_v2";
+
+    const MIN_MINUTES = 1;
+    const MAX_MINUTES = 30;
+    const DEFAULT_MINUTES = 8;
+
+    const COOKING_METHODS = [
+      "常溫",
+      "沖泡",
+      "烹煮",
+      "烘焙",
+      "蒸",
+      "炸",
+      "水煮",
+      "炒"
     ];
 
+    const SUGAR_CHAIN = ["甘蔗", "紅糖", "黑糖", "白糖"];
+
+    // Raw ingredients only on the main ingredient shelf (甘蔗, 茶葉, 牛奶, 雞蛋, 小麥, 番茄, 鹽, 水)
+    const RAW_INGREDIENTS = [
+      {
+        id: "sugarcane",
+        name: "甘蔗",
+        badgeBg: "bg-herbSoft text-herb border-herb/30",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 20L19 6" />
+          <path d="M8.5 16.5l2 2" />
+          <path d="M12 13l2 2" />
+          <path d="M15.5 9.5l2 2" />
+          <path d="M16 6c2.5-2.5 5-2 5.5 0.5-2 1.5-3.5 1.5-5.5-0.5z" />
+          <path d="M19 9c2-1.5 3.5-0.5 3.5 1.5-1.5 1-2.5 0.5-3.5-1.5z" />
+        </svg>`
+      },
+      {
+        id: "tea-leaves",
+        name: "茶葉",
+        badgeBg: "bg-emerald-50 text-emerald-800 border-emerald-300",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+        </svg>`
+      },
+      {
+        id: "milk",
+        name: "牛奶",
+        badgeBg: "bg-sky-50 text-sky-800 border-sky-300",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 2h8" />
+          <path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2" />
+          <path d="M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0" />
+        </svg>`
+      },
+      {
+        id: "egg",
+        name: "雞蛋",
+        badgeBg: "bg-amber-50 text-amber-800 border-amber-300",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2C7.5 2 4 8.5 4 14a8 8 0 0 0 16 0c0-5.5-3.5-12-8-12z" />
+          <path d="M8.5 14.5a3.5 3.5 0 0 0 3.5 3.5" />
+        </svg>`
+      },
+      {
+        id: "wheat",
+        name: "小麥",
+        badgeBg: "bg-yellow-50 text-yellow-800 border-yellow-300",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22V4" />
+          <path d="M12 7l-3-3" />
+          <path d="M12 7l3-3" />
+          <path d="M12 11l-3.5-3" />
+          <path d="M12 11l3.5-3" />
+          <path d="M12 15l-3.5-3" />
+          <path d="M12 15l3.5-3" />
+        </svg>`
+      },
+      {
+        id: "tomato",
+        name: "番茄",
+        badgeBg: "bg-rose-50 text-rose-800 border-rose-300",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="13" r="8" />
+          <path d="M12 5V2" />
+          <path d="M9 5l3-2 3 2" />
+          <path d="M8.5 11.5c0-1.5 1-2.5 2.5-2.5" />
+        </svg>`
+      },
+      {
+        id: "salt",
+        name: "鹽",
+        badgeBg: "bg-cyan-50 text-cyan-800 border-cyan-300",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l8 9-8 9-8-9 8-9z" />
+          <path d="M12 8v8" />
+          <path d="M8 12h8" />
+        </svg>`
+      },
+      {
+        id: "water",
+        name: "水",
+        badgeBg: "bg-blue-50 text-blue-800 border-blue-300",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+          <path d="M9 14a3 3 0 0 0 3 3" />
+        </svg>`
+      }
+    ];
+
+    // Crafted ingredients unlocked via processing stations (紅糖, 黑糖, 白糖, 麵粉, 甘蔗汁, 番茄汁)
+    const CRAFTED_INGREDIENTS = [
+      {
+        id: "red-sugar",
+        name: "紅糖",
+        sourceHint: "甘蔗精煉",
+        badgeBg: "bg-orange-50 text-orange-800 border-orange-300",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 15l6-8 6 8-6 4-6-4z" />
+          <path d="M6 15l6 2 6-2" />
+          <circle cx="12" cy="11" r="1.2" />
+        </svg>`
+      },
+      {
+        id: "black-sugar",
+        name: "黑糖",
+        sourceHint: "紅糖深煉",
+        badgeBg: "bg-stone-200/80 text-stone-900 border-stone-400",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 14l7-9 7 9-7 5-7-5z" />
+          <path d="M8.5 13.5L12 9l3.5 4.5" />
+          <circle cx="12" cy="14" r="1" />
+        </svg>`
+      },
+      {
+        id: "white-sugar",
+        name: "白糖",
+        sourceHint: "黑糖精製",
+        badgeBg: "bg-neutral-50 text-neutral-700 border-neutral-300",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="7" width="8" height="8" rx="1.5" />
+          <rect x="11" y="10" width="7" height="7" rx="1.5" />
+          <path d="M8.5 9.5l2 2" />
+        </svg>`
+      },
+      {
+        id: "flour",
+        name: "麵粉",
+        sourceHint: "小麥研磨",
+        badgeBg: "bg-amber-50 text-amber-900 border-amber-300",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 9l2-4h6l2 4" />
+          <path d="M6 9h12l-1 11H7L6 9z" />
+          <path d="M9.5 14h5" />
+        </svg>`
+      },
+      {
+        id: "sugarcane-juice",
+        name: "甘蔗汁",
+        sourceHint: "榨汁機製成",
+        badgeBg: "bg-lime-50 text-lime-800 border-lime-300",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 8h10l-1 12H8L7 8z" />
+          <path d="M14 8l2-5" />
+          <path d="M7.5 13h9" />
+        </svg>`
+      },
+      {
+        id: "tomato-juice",
+        name: "番茄汁",
+        sourceHint: "榨汁機製成",
+        badgeBg: "bg-rose-50 text-rose-800 border-rose-300",
+        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 8h10l-1 12H8L7 8z" />
+          <path d="M10 8l-2-5" />
+          <path d="M7.5 12.5c2 1 7-1 9 0" />
+        </svg>`
+      }
+    ];
+
+    // Expanded 12-recipe collection (no 白米, no 黑暗料理)
     const RECIPES = [
       {
-        id: "san-bu-zhan",
-        name: "三不沾",
-        desc: "色澤金黃潤澤，講究不沾盤、不沾筷、不沾牙的傳統功夫菜。",
-        match: (items, method, duration) => {
-          const hasEgg = items.includes("雞蛋");
-          const hasStarch = items.includes("澱粉");
-          const hasSalt = items.includes("鹽");
-          const hasSweetOrOil = items.includes("糖") || items.includes("食用油");
-          return (
-            items.length === 4 &&
-            hasEgg &&
-            hasStarch &&
-            hasSalt &&
-            hasSweetOrOil &&
-            method === "慢炒" &&
-            duration >= 4 &&
-            duration <= 8
-          );
-        }
+        id: "classic-milk-tea",
+        name: "經典奶茶",
+        requiredIngredients: ["茶葉", "牛奶"],
+        optionalAnyOf: SUGAR_CHAIN,
+        method: "沖泡",
+        minMinutes: 3,
+        maxMinutes: 10,
+        desc: "以茶葉與牛奶沖泡三至十分鐘而成，可依喜好加入甘蔗、紅糖、黑糖或白糖調和甜度。",
+        dexIngredientsLabel: "茶葉 + 牛奶（可選加 甘蔗／紅糖／黑糖／白糖）",
+        dexHintLabel: "茶葉 + 牛奶（可選加糖類）"
       },
       {
-        id: "tomato-egg",
+        id: "fresh-sugarcane-juice",
+        name: "清甜甘蔗汁",
+        requiredIngredients: ["甘蔗汁"],
+        optionalAnyOf: ["水"],
+        method: "常溫",
+        minMinutes: 1,
+        maxMinutes: 5,
+        desc: "以榨汁機鮮榨出甘蔗汁，於常溫直接飲用或加少許水稀釋一至五分鐘，清潤甘甜。",
+        dexIngredientsLabel: "甘蔗汁（可選加 水）",
+        dexHintLabel: "榨汁機製成之甘蔗汁"
+      },
+      {
+        id: "fresh-tomato-juice",
+        name: "鮮榨番茄汁",
+        requiredIngredients: ["番茄汁"],
+        optionalAnyOf: ["鹽", "白糖"],
+        method: "常溫",
+        minMinutes: 1,
+        maxMinutes: 5,
+        desc: "以榨汁機鮮榨番茄汁，於常溫調製一至五分鐘，可酌加少許鹽或白糖提味。",
+        dexIngredientsLabel: "番茄汁（可選加 鹽 或 白糖）",
+        dexHintLabel: "榨汁機製成之番茄汁"
+      },
+      {
+        id: "solo-boiled-egg",
+        name: "原味水煮蛋",
+        requiredIngredients: ["雞蛋"],
+        optionalAnyOf: ["水"],
+        method: "水煮",
+        minMinutes: 6,
+        maxMinutes: 12,
+        desc: "僅用雞蛋（或加水）水煮六至十二分鐘，蛋白彈嫩、蛋黃細膩純粹。",
+        dexIngredientsLabel: "僅用 雞蛋（或加 水）",
+        dexHintLabel: "單純以雞蛋水煮"
+      },
+      {
+        id: "steamed-egg-custard",
+        name: "香滑蒸水蛋",
+        requiredIngredients: ["雞蛋", "水", "鹽"],
+        optionalAnyOf: [],
+        method: "蒸",
+        minMinutes: 8,
+        maxMinutes: 15,
+        desc: "將雞蛋與清水按比例調勻，加少許鹽蒸八至十五分鐘，表面平滑如鏡。",
+        dexIngredientsLabel: "雞蛋 + 水 + 鹽",
+        dexHintLabel: "雞蛋與水加鹽同蒸"
+      },
+      {
+        id: "stir-fried-tomato-egg",
         name: "家常番茄炒蛋",
-        desc: "酸甜開胃的經典家常配搭，火候適中時蛋滑汁濃。",
-        match: (items, method) =>
-          items.includes("雞蛋") &&
-          items.includes("番茄") &&
-          items.length <= 4 &&
-          (method === "大火快炒" || method === "慢炒")
+        requiredIngredients: ["番茄", "雞蛋", "鹽"],
+        optionalAnyOf: [],
+        method: "炒",
+        minMinutes: 3,
+        maxMinutes: 8,
+        desc: "以鮮番茄、雞蛋與鹽快炒三至八分鐘，酸甜多汁、蛋香撲鼻。",
+        dexIngredientsLabel: "番茄 + 雞蛋 + 鹽",
+        dexHintLabel: "番茄與雞蛋快炒"
       },
       {
-        id: "egg-fried-rice",
-        name: "黃金蛋炒飯",
-        desc: "米粒分明帶蛋香，快炒最能保留俐落口感。",
-        match: (items, method) =>
-          items.includes("米飯") &&
-          items.includes("雞蛋") &&
-          method === "大火快炒"
+        id: "brown-sugar-steamed-cake",
+        name: "古早味黑糖發糕",
+        requiredIngredients: ["麵粉", "黑糖", "水"],
+        optionalAnyOf: [],
+        method: "蒸",
+        minMinutes: 15,
+        maxMinutes: 25,
+        desc: "以研磨麵粉、深煉黑糖與水拌勻蒸十五至二十五分鐘，散發濃郁焦糖香氣。",
+        dexIngredientsLabel: "麵粉 + 黑糖 + 水",
+        dexHintLabel: "麵粉搭配黑糖與水蒸製"
       },
       {
-        id: "sweet-starch-pudding",
-        name: "清甜澱粉糕",
-        desc: "簡單澱粉加糖蒸煮而成，口感軟糯帶微甜。",
-        match: (items, method) =>
-          items.includes("澱粉") &&
-          items.includes("糖") &&
-          method === "蒸煮"
+        id: "crispy-fried-dough-sticks",
+        name: "香脆炸油條",
+        requiredIngredients: ["麵粉", "水", "鹽"],
+        optionalAnyOf: [],
+        method: "炸",
+        minMinutes: 3,
+        maxMinutes: 8,
+        desc: "將麵粉、水與鹽揉成麵糰後油炸三至八分鐘，色澤金黃、外酥內鬆。",
+        dexIngredientsLabel: "麵粉 + 水 + 鹽",
+        dexHintLabel: "麵粉加水與鹽油炸"
+      },
+      {
+        id: "golden-egg-pancake",
+        name: "金黃雞蛋煎餅",
+        requiredIngredients: ["麵粉", "雞蛋", "水", "鹽"],
+        optionalAnyOf: [],
+        method: "炒",
+        minMinutes: 4,
+        maxMinutes: 10,
+        desc: "以麵粉、雞蛋、水與鹽調成麵糊平底煎炒四至十分鐘，柔軟富蛋香。",
+        dexIngredientsLabel: "麵粉 + 雞蛋 + 水 + 鹽",
+        dexHintLabel: "麵粉與雞蛋調糊煎炒"
+      },
+      {
+        id: "baked-white-sugar-milk-pudding",
+        name: "白糖烤牛奶布丁",
+        requiredIngredients: ["牛奶", "雞蛋", "白糖"],
+        optionalAnyOf: [],
+        method: "烘焙",
+        minMinutes: 15,
+        maxMinutes: 28,
+        desc: "以牛奶、雞蛋與精製白糖調勻烘焙十五至二十八分鐘，表層微焦、內裡細滑。",
+        dexIngredientsLabel: "牛奶 + 雞蛋 + 白糖",
+        dexHintLabel: "牛奶、雞蛋與白糖烘焙"
+      },
+      {
+        id: "tomato-dough-drop-soup",
+        name: "番茄濃湯麵疙瘩",
+        requiredIngredients: ["麵粉", "番茄", "水", "鹽"],
+        optionalAnyOf: [],
+        method: "烹煮",
+        minMinutes: 10,
+        maxMinutes: 20,
+        desc: "以番茄熬煮湯底，撥入麵粉與水拌成之麵疙瘩並加鹽烹煮十至二十分鐘，暖胃飽足。",
+        dexIngredientsLabel: "麵粉 + 番茄 + 水 + 鹽",
+        dexHintLabel: "麵粉與番茄湯底同煮"
+      },
+      {
+        id: "warm-red-sugar-milk",
+        name: "紅糖暖心熱牛奶",
+        requiredIngredients: ["牛奶", "紅糖"],
+        optionalAnyOf: [],
+        method: "烹煮",
+        minMinutes: 3,
+        maxMinutes: 8,
+        desc: "將牛奶與甘蔗提煉之紅糖小火烹煮三至八分鐘，溫潤香甜。",
+        dexIngredientsLabel: "牛奶 + 紅糖",
+        dexHintLabel: "牛奶與紅糖溫煮"
       }
-         {
-     id: "bubble-tea",
-     name: "黑糖珍珠奶茶",
-     desc: "Q彈甜香配搭茶底與奶香，手搖飲品界的經典代表。",
-     match: (items) =>
-       items.includes("紅茶") &&
-       items.includes("牛奶") &&
-       (items.includes("黑糖") || items.includes("糖") || items.includes("澱粉"))
-   },
-   {
-     id: "milk-tea",
-     name: "香濃港式奶茶",
-     desc: "茶味突出、口感滑順，配搭得宜就會飲出茶餐廳風味。",
-     match: (items) =>
-       items.includes("紅茶") &&
-       items.includes("牛奶") &&
-       !items.includes("番茄") &&
-       !items.includes("米飯") &&
-       !items.includes("蔥花")
-   },
     ];
 
-    const defaultState = {
+    const DEFAULT_STATE = {
       unlocked: [],
-      notes: [
-        "提示：試試用「雞蛋、澱粉、鹽、糖（或食用油）」配合「慢炒」與適中時間，看看能否煮出「三不沾」。"
-      ]
+      crafted: [],
+      notes: []
     };
+
+    let memoryState = {
+      unlocked: [],
+      crafted: [],
+      notes: []
+    };
+
+    function clampMinutes(value) {
+      const parsed = Number.parseInt(String(value), 10);
+      if (Number.isNaN(parsed)) return DEFAULT_MINUTES;
+      return Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, parsed));
+    }
+
+    function cloneState(source) {
+      return {
+        unlocked: Array.isArray(source && source.unlocked)
+          ? source.unlocked.filter((id) => typeof id === "string")
+          : [],
+        crafted: Array.isArray(source && source.crafted)
+          ? source.crafted.filter((name) => typeof name === "string")
+          : [],
+        notes: Array.isArray(source && source.notes)
+          ? source.notes.filter((entry) => typeof entry === "string")
+          : []
+      };
+    }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
+        if (typeof window === "undefined" || !window.localStorage) {
+          return cloneState(memoryState);
+        }
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneState(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
-        return {
-          unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : [],
-          notes: Array.isArray(parsed.notes) && parsed.notes.length
-            ? parsed.notes
-            : structuredClone(defaultState.notes)
-        };
-      } catch {
-        return structuredClone(defaultState);
+        if (!parsed || typeof parsed !== "object") return cloneState(DEFAULT_STATE);
+
+        const validRecipeIds = new Set(RECIPES.map((r) => r.id));
+        const validCraftedNames = new Set(CRAFTED_INGREDIENTS.map((c) => c.name));
+
+        const unlocked = Array.isArray(parsed.unlocked)
+          ? Array.from(new Set(parsed.unlocked.filter((id) => typeof id === "string" && validRecipeIds.has(id))))
+          : [];
+        const crafted = Array.isArray(parsed.crafted)
+          ? Array.from(new Set(parsed.crafted.filter((name) => typeof name === "string" && validCraftedNames.has(name))))
+          : [];
+        const notes = Array.isArray(parsed.notes)
+          ? parsed.notes.filter((entry) => typeof entry === "string")
+          : [];
+
+        const loaded = { unlocked, crafted, notes };
+        memoryState = cloneState(loaded);
+        return loaded;
+      } catch (err) {
+        console.warn("讀取 localStorage 時發生例外，改用記憶體狀態：", err);
+        return cloneState(memoryState);
+      }
+    }
+
+    function saveState(nextState) {
+      const normalized = cloneState(nextState);
+      memoryState = cloneState(normalized);
+      try {
+        if (typeof window !== "undefined" && window.localStorage) {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+        }
+      } catch (err) {
+        console.warn("寫入 localStorage 時發生例外，已保存於記憶體：", err);
       }
     }
 
     let state = loadState();
-    let slots = [null, null, null, null];
+    let selectedIngredients = [];
+    let activeTab = "lab";
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function matchesRecipeIngredients(recipe, chosen) {
+      if (!Array.isArray(chosen)) return false;
+      const required = Array.isArray(recipe.requiredIngredients) ? recipe.requiredIngredients : [];
+      const optionalGroup = Array.isArray(recipe.optionalAnyOf) ? recipe.optionalAnyOf : [];
+
+      const hasAllRequired = required.every((reqItem) => chosen.includes(reqItem));
+      if (!hasAllRequired) return false;
+
+      const selectedOptionals = chosen.filter((item) => optionalGroup.includes(item));
+      if (selectedOptionals.length > 1) return false;
+
+      const allowedSet = new Set([...required, ...selectedOptionals]);
+      if (allowedSet.size !== chosen.length) return false;
+
+      return chosen.every((item) => allowedSet.has(item));
     }
 
-    function renderSlots() {
-      const slotsEl = document.getElementById("slots");
-      slotsEl.innerHTML = "";
-      slots.forEach((item, idx) => {
-        const div = document.createElement("div");
-        div.className = "slot" + (item ? " filled" : "");
-        div.innerHTML = `
-          <span class="slot-label">食材槽 ${idx + 1}</span>
-          <span class="slot-item">${item ? item : "空"}</span>
-        `;
-        div.addEventListener("click", () => {
-          if (slots[idx]) {
-            slots[idx] = null;
-            renderSlots();
-          }
-        });
-        slotsEl.appendChild(div);
+    function showResetBanner() {
+      const banner = document.getElementById("reset-confirm-banner");
+      if (banner) banner.classList.remove("hidden");
+    }
+
+    function hideResetBanner() {
+      const banner = document.getElementById("reset-confirm-banner");
+      if (banner) banner.classList.add("hidden");
+    }
+
+    function switchTab(tabKey) {
+      activeTab = tabKey;
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const selected = btn.dataset.tab === tabKey;
+        btn.setAttribute("aria-selected", String(selected));
+        if (selected) {
+          btn.classList.remove("text-inkSubtle", "hover:text-ink", "font-medium");
+          btn.classList.add("bg-terracotta", "text-white", "font-semibold", "shadow-sm");
+        } else {
+          btn.classList.remove("bg-terracotta", "text-white", "font-semibold", "shadow-sm");
+          btn.classList.add("text-inkSubtle", "hover:text-ink", "font-medium");
+        }
       });
+
+      document.querySelectorAll(".panel-section").forEach((panel) => {
+        const matches = panel.id === `panel-${tabKey}`;
+        panel.classList.toggle("hidden", !matches);
+        panel.classList.toggle("block", matches);
+      });
+
+      if (tabKey !== "dex") {
+        hideResetBanner();
+      }
+    }
+
+    function updateMinutesUI(minutes) {
+      const validMin = clampMinutes(minutes);
+      const slider = document.getElementById("time-range-slider");
+      const numInput = document.getElementById("time-minutes-input");
+      const badge = document.getElementById("time-badge");
+
+      if (slider) slider.value = String(validMin);
+      if (numInput) numInput.value = String(validMin);
+      if (badge) badge.textContent = `${validMin} 分鐘`;
+
+      document.querySelectorAll(".time-preset-btn").forEach((btn) => {
+        const presetVal = Number.parseInt(btn.dataset.presetMin || "", 10);
+        const isCurrent = presetVal === validMin;
+        btn.classList.toggle("bg-terracotta", isCurrent);
+        btn.classList.toggle("text-white", isCurrent);
+        btn.classList.toggle("font-semibold", isCurrent);
+        btn.classList.toggle("border-terracottaDark", isCurrent);
+        btn.classList.toggle("bg-paperMuted", !isCurrent);
+        btn.classList.toggle("hover:bg-terracottaSoft", !isCurrent);
+        btn.classList.toggle("text-ink", !isCurrent);
+        btn.classList.toggle("font-medium", !isCurrent);
+        btn.classList.toggle("border-line", !isCurrent);
+      });
+    }
+
+    function updateSelectedPreview() {
+      const preview = document.getElementById("selected-preview");
+      const badge = document.getElementById("selected-count-badge");
+
+      if (badge) {
+        badge.textContent = `已選 ${selectedIngredients.length} 項`;
+      }
+      if (preview) {
+        preview.textContent = selectedIngredients.length > 0
+          ? selectedIngredients.join("、")
+          : "無（未選取任何材料）";
+      }
+    }
+
+    function setProcessStatusMessage(message, isSuccess) {
+      const statusEl = document.getElementById("sugar-transform-status");
+      if (!statusEl) return;
+      statusEl.textContent = message;
+      statusEl.className = isSuccess
+        ? "text-xs sm:text-sm font-medium text-herb bg-herbSoft border border-herb/35 rounded-xl px-3.5 py-2.5 animate-enter"
+        : "text-xs sm:text-sm text-terracottaDark bg-terracottaSoft/70 border border-terracotta/30 rounded-xl px-3.5 py-2.5 animate-enter";
+    }
+
+    // Unified processing helper for sugar refinement (甘蔗 -> 紅糖 -> 黑糖 -> 白糖), milling (小麥 -> 麵粉), and juicer (榨汁機)
+    function processIngredient(sourceName, targetName, actionLabel) {
+      if (!selectedIngredients.includes(sourceName)) {
+        setProcessStatusMessage(
+          `無法執行「${actionLabel}」：請先選取「${sourceName}」。`,
+          false
+        );
+        return;
+      }
+
+      if (!state.crafted.includes(targetName)) {
+        state.crafted.push(targetName);
+      }
+
+      selectedIngredients = selectedIngredients.filter((item) => item !== sourceName);
+      if (!selectedIngredients.includes(targetName)) {
+        selectedIngredients = [...selectedIngredients, targetName];
+      }
+
+      state.notes.unshift(`【${actionLabel}】${sourceName} → ${targetName}（已存入加工儲藏架並選取）`);
+      saveState(state);
+
+      renderIngredients();
+      renderCraftedIngredients();
+      renderNotes();
+      updateSelectedPreview();
+
+      setProcessStatusMessage(
+        `已完成「${actionLabel}」（${sourceName} → ${targetName}），「${targetName}」已存入加工儲藏架並為您選取。`,
+        true
+      );
+    }
+
+    function createIngredientBadge(item, isSelected) {
+      const wrapper = document.createElement("span");
+      wrapper.className = isSelected
+        ? "w-6 h-6 rounded-lg bg-white/20 border border-white/40 flex items-center justify-center text-white shrink-0"
+        : `w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 ${item.badgeBg}`;
+      wrapper.innerHTML = item.svg;
+      return wrapper;
     }
 
     function renderIngredients() {
-      const grid = document.getElementById("ingredients");
-      grid.innerHTML = "";
-      INGREDIENTS.forEach((ing) => {
+      const listEl = document.getElementById("ingredients-list");
+      if (!listEl) return;
+
+      listEl.innerHTML = "";
+
+      RAW_INGREDIENTS.forEach((item) => {
+        const isSelected = selectedIngredients.includes(item.name);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "ing-btn";
-        btn.textContent = "+ " + ing;
+        btn.setAttribute("aria-pressed", String(isSelected));
+        btn.className = isSelected
+          ? "press-control flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold bg-terracotta text-white border-2 border-terracottaDark shadow-sm cursor-pointer"
+          : "press-control flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold bg-paperMuted hover:bg-terracottaSoft text-ink border-2 border-line hover:border-terracotta cursor-pointer";
+
+        const emblem = createIngredientBadge(item, isSelected);
+        const label = document.createElement("span");
+        label.textContent = isSelected ? `✓ ${item.name}` : item.name;
+
+        btn.appendChild(emblem);
+        btn.appendChild(label);
+
         btn.addEventListener("click", () => {
-          const emptyIdx = slots.findIndex((s) => s === null);
-          if (emptyIdx === -1) {
-            setResult("食材槽已滿", "4 格食材槽都已經放滿，先點擊某一格移除或按「清空食材槽」。", false);
-            return;
+          if (selectedIngredients.includes(item.name)) {
+            selectedIngredients = selectedIngredients.filter((name) => name !== item.name);
+          } else {
+            selectedIngredients = [...selectedIngredients, item.name];
           }
-          slots[emptyIdx] = ing;
-          renderSlots();
+          renderIngredients();
+          updateSelectedPreview();
         });
-        grid.appendChild(btn);
+
+        listEl.appendChild(btn);
+      });
+
+      updateSelectedPreview();
+    }
+
+    function renderCraftedIngredients() {
+      const listEl = document.getElementById("crafted-list");
+      const badgeEl = document.getElementById("crafted-count-badge");
+      if (!listEl) return;
+
+      if (badgeEl) {
+        badgeEl.textContent = `已製成 ${state.crafted.length} / ${CRAFTED_INGREDIENTS.length} 項`;
+      }
+
+      listEl.innerHTML = "";
+
+      CRAFTED_INGREDIENTS.forEach((item) => {
+        const isUnlocked = state.crafted.includes(item.name);
+        const isSelected = selectedIngredients.includes(item.name);
+
+        if (!isUnlocked) {
+          const lockedCard = document.createElement("div");
+          lockedCard.className = "flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs bg-paper/60 text-inkSubtle border border-dashed border-line select-none";
+          lockedCard.innerHTML = `
+            <span class="font-medium">未製成（${item.name}）</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded bg-paperMuted border border-line shrink-0">${item.sourceHint}</span>
+          `;
+          listEl.appendChild(lockedCard);
+          return;
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("aria-pressed", String(isSelected));
+        btn.className = isSelected
+          ? "press-control flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold bg-herb text-white border-2 border-emerald-900 shadow-sm cursor-pointer"
+          : "press-control flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold bg-herbSoft/70 hover:bg-herbSoft text-ink border-2 border-herb/40 hover:border-herb cursor-pointer";
+
+        const emblem = createIngredientBadge(item, isSelected);
+        const label = document.createElement("span");
+        label.textContent = isSelected ? `✓ ${item.name}` : item.name;
+
+        btn.appendChild(emblem);
+        btn.appendChild(label);
+
+        btn.addEventListener("click", () => {
+          if (selectedIngredients.includes(item.name)) {
+            selectedIngredients = selectedIngredients.filter((name) => name !== item.name);
+          } else {
+            selectedIngredients = [...selectedIngredients, item.name];
+          }
+          renderCraftedIngredients();
+          updateSelectedPreview();
+        });
+
+        listEl.appendChild(btn);
       });
     }
 
-    function setResult(title, text, highlight = true) {
+    function setResult(title, desc, mode) {
       const box = document.getElementById("result-box");
-      box.innerHTML = `
-        <div class="result-title" style="color:${highlight ? "var(--success)" : "var(--ink)"}">${title}</div>
-        <div>${text}</div>
-      `;
+      const titleEl = document.getElementById("result-title");
+      const descEl = document.getElementById("result-desc");
+
+      if (!box || !titleEl || !descEl) return;
+
+      titleEl.textContent = title;
+      descEl.textContent = desc;
+
+      box.className = "mt-5 p-4 rounded-xl border animate-enter";
+      if (mode === "success") {
+        box.classList.add("border-herb/50", "bg-herbSoft");
+        titleEl.className = "text-sm sm:text-base font-bold text-herb mb-1";
+        descEl.className = "text-xs sm:text-sm text-ink leading-relaxed";
+      } else if (mode === "miss") {
+        box.classList.add("border-terracotta/40", "bg-terracottaSoft/70");
+        titleEl.className = "text-sm sm:text-base font-bold text-terracottaDark mb-1";
+        descEl.className = "text-xs sm:text-sm text-inkSubtle leading-relaxed";
+      } else {
+        box.classList.add("border-line", "bg-paper/80");
+        titleEl.className = "text-sm sm:text-base font-bold text-ink mb-1";
+        descEl.className = "text-xs sm:text-sm text-inkSubtle leading-relaxed";
+      }
     }
 
     function renderDex() {
-      const list = document.getElementById("dex-list");
-      document.getElementById("unlocked-count").textContent = state.unlocked.length;
-      document.getElementById("total-count").textContent = RECIPES.length;
-      list.innerHTML = "";
+      const grid = document.getElementById("dex-grid");
+      const counter = document.getElementById("dex-counter");
+
+      if (!grid || !counter) return;
+
+      counter.textContent = `${state.unlocked.length} / ${RECIPES.length}`;
+      grid.innerHTML = "";
 
       RECIPES.forEach((recipe) => {
-        const isUnlocked = state.unlocked.includes(recipe.id);
-        const div = document.createElement("div");
-        div.className = "dex-item" + (isUnlocked ? "" : " locked");
-        div.innerHTML = `
-          <div>
-            <strong>${isUnlocked ? recipe.name : "？？？（未解鎖）"}</strong>
-            <span class="badge">${isUnlocked ? "已收錄" : "待探索"}</span>
-          </div>
-          <div style="margin-top:4px;font-size:0.9rem;color:var(--muted);">
-            ${isUnlocked ? recipe.desc : "在烹調台嘗試不同材料、煮法與時間來解鎖這道菜。"}
-          </div>
-        `;
-        list.appendChild(div);
+        const unlocked = state.unlocked.includes(recipe.id);
+        const card = document.createElement("article");
+        card.className = unlocked
+          ? "rounded-2xl border border-herb/45 bg-herbSoft/70 p-4 flex flex-col justify-between gap-3"
+          : "rounded-2xl border border-line bg-paper/75 p-4 flex flex-col justify-between gap-3";
+
+        const top = document.createElement("div");
+
+        const statusBadge = document.createElement("span");
+        statusBadge.className = unlocked
+          ? "inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-herb text-white mb-2"
+          : "inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-paperMuted text-inkSubtle border border-line mb-2";
+        statusBadge.textContent = unlocked ? "已解鎖" : "未解鎖";
+
+        const title = document.createElement("h3");
+        title.className = "text-base font-bold text-ink mb-1";
+        title.textContent = unlocked ? recipe.name : "尚未解鎖";
+
+        const desc = document.createElement("p");
+        desc.className = "text-xs sm:text-sm text-inkSubtle leading-relaxed";
+        desc.textContent = unlocked
+          ? recipe.desc
+          : "此菜式尚未解鎖，請於實驗室配對合適之材料、烹調方式與分鐘範圍。";
+
+        top.appendChild(statusBadge);
+        top.appendChild(title);
+        top.appendChild(desc);
+
+        const meta = document.createElement("div");
+        meta.className = "pt-3 border-t border-line/80 text-xs text-inkSubtle space-y-1";
+
+        const ingRow = document.createElement("div");
+        ingRow.textContent = unlocked
+          ? `材料：${recipe.dexIngredientsLabel}`
+          : `提示：${recipe.dexHintLabel}`;
+
+        const condRow = document.createElement("div");
+        condRow.textContent = `條件：${recipe.method} · ${recipe.minMinutes}–${recipe.maxMinutes} 分鐘`;
+
+        meta.appendChild(ingRow);
+        meta.appendChild(condRow);
+
+        card.appendChild(top);
+        card.appendChild(meta);
+        grid.appendChild(card);
       });
     }
 
     function renderNotes() {
-      const list = document.getElementById("note-list");
+      const list = document.getElementById("notes-list");
+      const badge = document.getElementById("notes-count-badge");
+
+      if (!list || !badge) return;
+
+      badge.textContent = `${state.notes.length} 則紀錄`;
       list.innerHTML = "";
-      state.notes.forEach((note) => {
-        const div = document.createElement("div");
-        div.className = "note-item";
-        div.textContent = note;
-        list.appendChild(div);
-      });
-    }
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
-        renderDex();
-        renderNotes();
-      });
-    });
-
-    const durationInput = document.getElementById("duration");
-    const durationVal = document.getElementById("duration-val");
-    durationInput.addEventListener("input", () => {
-      durationVal.textContent = durationInput.value;
-    });
-
-    document.getElementById("clear-btn").addEventListener("click", () => {
-      slots = [null, null, null, null];
-      renderSlots();
-      setResult("已清空食材槽", "可以重新挑選食材開始實驗。", false);
-    });
-
-    document.getElementById("cook-btn").addEventListener("click", () => {
-      const selected = slots.filter(Boolean);
-      const method = document.getElementById("method").value;
-      const duration = Number(durationInput.value);
-
-      if (selected.length === 0) {
-        setResult("未放入食材", "請先在 4 格食材槽中放入至少 1 種食材。", false);
+      if (state.notes.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "py-10 text-center text-sm text-inkSubtle";
+        empty.textContent = "目前尚無實驗紀錄，歡迎前往「實驗室」開始測試。";
+        list.appendChild(empty);
         return;
       }
 
-      const matched = RECIPES.find((r) => r.match(selected, method, duration));
-      const summaryText = `材料：[${selected.join("、")}]｜${method} ${duration} 分鐘`;
+      state.notes.forEach((entry, index) => {
+        const row = document.createElement("div");
+        row.className = "py-3.5 flex items-start gap-3";
 
-      if (matched) {
-        const firstTime = !state.unlocked.includes(matched.id);
-        if (firstTime) {
-          state.unlocked.push(matched.id);
+        const seq = document.createElement("span");
+        seq.className = "text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-paperMuted text-inkSubtle border border-line shrink-0 mt-0.5";
+        seq.textContent = `#${state.notes.length - index}`;
+
+        const text = document.createElement("p");
+        text.className = "text-sm text-ink leading-relaxed break-words";
+        text.textContent = entry;
+
+        row.appendChild(seq);
+        row.appendChild(text);
+        list.appendChild(row);
+      });
+    }
+
+    function handleCookExperiment() {
+      try {
+        const methodSelect = document.getElementById("method-select");
+        const numInput = document.getElementById("time-minutes-input");
+        const rawMethod = methodSelect ? methodSelect.value : COOKING_METHODS[0];
+        const method = COOKING_METHODS.includes(rawMethod) ? rawMethod : COOKING_METHODS[0];
+        const minutes = clampMinutes(numInput ? numInput.value : DEFAULT_MINUTES);
+        updateMinutesUI(minutes);
+
+        const ingText = selectedIngredients.length > 0 ? selectedIngredients.join("、") : "無食材";
+        const comboText = `${ingText}（${method}・${minutes} 分鐘）`;
+
+        const matched = RECIPES.find(
+          (recipe) =>
+            matchesRecipeIngredients(recipe, selectedIngredients) &&
+            recipe.method === method &&
+            minutes >= recipe.minMinutes &&
+            minutes <= recipe.maxMinutes
+        );
+
+        if (matched) {
+          const isNewUnlock = !state.unlocked.includes(matched.id);
+          if (isNewUnlock) {
+            state.unlocked.push(matched.id);
+          }
+          state.notes.unshift(`【成功：${matched.name}】${comboText}`);
+          saveState(state);
+          renderDex();
+          renderNotes();
+
+          setResult(
+            isNewUnlock ? `新菜式解鎖：${matched.name}` : `再次製成：${matched.name}`,
+            `${matched.desc}（${comboText}）`,
+            "success"
+          );
+        } else {
+          state.notes.unshift(`【實驗紀錄】${comboText} → 未符合圖鑑菜式配方`);
+          saveState(state);
+          renderNotes();
+
+          setResult(
+            "實驗完成，未符合圖鑑配方",
+            `${comboText}。可至「筆記」查閱紀錄，並調整材料、烹調方式或一至三十分鐘時間後再次嘗試。`,
+            "miss"
+          );
         }
-        state.notes.unshift(`【成功：${matched.name}】${summaryText}`);
-        saveState();
-        renderDex();
-        renderNotes();
-        setResult(
-          firstTime ? 🎉 新菜式解鎖：${matched.name}！ : ✨ 再次做出：${matched.name},
-          `${matched.desc}（${summaryText}）
-          true
-        );
-      } else {
-        state.notes.unshift(`【實驗紀錄】${summaryText} → 尚未配出指定菜式`);
-        saveState();
-        renderNotes();
-        setResult(
-          "實驗完成，但未配出圖鑑菜式",
-          `${summaryText}。你可以去「筆記」查看紀錄，再試試調整材料或煮法時間。`
-          false
-        );
+      } catch (err) {
+        console.error("執行實驗時發生錯誤：", err);
+        setResult("實驗發生異常", "請重新選取材料或再次按下「開始實驗」。", "miss");
       }
-    });
+    }
 
-    document.getElementById("reset-save-btn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      state = structuredClone(defaultState);
+    function handleClearSelection() {
+      selectedIngredients = [];
+      renderIngredients();
+      renderCraftedIngredients();
+      setResult(
+        "準備進行實驗",
+        "請選取材料、烹調方式與一至三十分鐘時間，再按下「開始實驗」。",
+        "idle"
+      );
+    }
+
+    function handleResetConfirm() {
+      state = cloneState(DEFAULT_STATE);
+      selectedIngredients = [];
+      saveState(state);
+      hideResetBanner();
+      renderIngredients();
+      renderCraftedIngredients();
       renderDex();
       renderNotes();
-      setResult("進度已重設", "本機圖鑑與筆記紀錄已清除。", false);
-    });
+      setResult(
+        "進度已重設",
+        "圖鑑解鎖項目、加工儲藏架材料與實驗筆記紀錄已全部清除。",
+        "idle"
+      );
+    }
 
-    renderSlots();
-    renderIngredients();
-    renderDex();
-    renderNotes();
+    function bindEvents() {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.tab;
+          if (tab === "lab" || tab === "dex" || tab === "notes") {
+            switchTab(tab);
+          }
+        });
+      });
+
+      const toRedBtn = document.getElementById("transform-to-red-btn");
+      if (toRedBtn) {
+        toRedBtn.addEventListener("click", () => processIngredient("甘蔗", "紅糖", "糖分精煉"));
+      }
+
+      const toBlackBtn = document.getElementById("transform-to-black-btn");
+      if (toBlackBtn) {
+        toBlackBtn.addEventListener("click", () => processIngredient("紅糖", "黑糖", "糖分深煉"));
+      }
+
+      const toWhiteBtn = document.getElementById("transform-to-white-btn");
+      if (toWhiteBtn) {
+        toWhiteBtn.addEventListener("click", () => processIngredient("黑糖", "白糖", "糖分精製"));
+      }
+
+      const millWheatBtn = document.getElementById("mill-wheat-btn");
+      if (millWheatBtn) {
+        millWheatBtn.addEventListener("click", () => processIngredient("小麥", "麵粉", "穀物磨粉"));
+      }
+
+      const juiceSugarcaneBtn = document.getElementById("juice-sugarcane-btn");
+      if (juiceSugarcaneBtn) {
+        juiceSugarcaneBtn.addEventListener("click", () => processIngredient("甘蔗", "甘蔗汁", "榨汁機"));
+      }
+
+      const juiceTomatoBtn = document.getElementById("juice-tomato-btn");
+      if (juiceTomatoBtn) {
+        juiceTomatoBtn.addEventListener("click", () => processIngredient("番茄", "番茄汁", "榨汁機"));
+      }
+
+      const cookBtn = document.getElementById("cook-btn");
+      if (cookBtn) cookBtn.addEventListener("click", handleCookExperiment);
+
+      const clearBtn = document.getElementById("clear-btn");
+      if (clearBtn) clearBtn.addEventListener("click", handleClearSelection);
+
+      const stepMinus = document.getElementById("step-minus-btn");
+      const stepPlus = document.getElementById("step-plus-btn");
+      const slider = document.getElementById("time-range-slider");
+      const numInput = document.getElementById("time-minutes-input");
+
+      if (stepMinus) {
+        stepMinus.addEventListener("click", () => {
+          const current = clampMinutes(numInput ? numInput.value : DEFAULT_MINUTES);
+          updateMinutesUI(current - 1);
+        });
+      }
+
+      if (stepPlus) {
+        stepPlus.addEventListener("click", () => {
+          const current = clampMinutes(numInput ? numInput.value : DEFAULT_MINUTES);
+          updateMinutesUI(current + 1);
+        });
+      }
+
+      if (slider) {
+        slider.addEventListener("input", () => updateMinutesUI(slider.value));
+      }
+
+      if (numInput) {
+        numInput.addEventListener("input", () => {
+          const badge = document.getElementById("time-badge");
+          const parsed = Number.parseInt(numInput.value, 10);
+          if (!Number.isNaN(parsed) && parsed >= MIN_MINUTES && parsed <= MAX_MINUTES && badge) {
+            badge.textContent = `${parsed} 分鐘`;
+            if (slider) slider.value = String(parsed);
+          }
+        });
+        numInput.addEventListener("change", () => updateMinutesUI(numInput.value));
+        numInput.addEventListener("blur", () => updateMinutesUI(numInput.value));
+      }
+
+      document.querySelectorAll(".time-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const minVal = Number.parseInt(btn.dataset.presetMin || "", 10);
+          if (!Number.isNaN(minVal)) {
+            updateMinutesUI(minVal);
+          }
+        });
+      });
+
+      const resetBtn = document.getElementById("reset-progress-btn");
+      if (resetBtn) resetBtn.addEventListener("click", showResetBanner);
+
+      const confirmYes = document.getElementById("confirm-reset-yes");
+      if (confirmYes) confirmYes.addEventListener("click", handleResetConfirm);
+
+      const confirmCancel = document.getElementById("confirm-reset-cancel");
+      if (confirmCancel) confirmCancel.addEventListener("click", hideResetBanner);
+    }
+
+    function initApp() {
+      try {
+        bindEvents();
+      } catch (err) {
+        console.warn("綁定事件時發生警告：", err);
+      }
+
+      try {
+        updateMinutesUI(DEFAULT_MINUTES);
+      } catch (err) {
+        console.warn("初始化時間控制項時發生警告：", err);
+      }
+
+      try {
+        renderIngredients();
+      } catch (err) {
+        console.warn("渲染天然原料清單時發生警告：", err);
+      }
+
+      try {
+        renderCraftedIngredients();
+      } catch (err) {
+        console.warn("渲染已製成材料清單時發生警告：", err);
+      }
+
+      try {
+        renderDex();
+      } catch (err) {
+        console.warn("渲染菜式圖鑑時發生警告：", err);
+      }
+
+      try {
+        renderNotes();
+      } catch (err) {
+        console.warn("渲染實驗筆記時發生警告：", err);
+      }
+
+      try {
+        switchTab(activeTab);
+      } catch (err) {
+        console.warn("切換分頁時發生警告：", err);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
