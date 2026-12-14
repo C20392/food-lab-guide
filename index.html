@@ -108,7 +108,7 @@
           class="tab-btn press-btn flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-medium text-inkSubtle hover:text-ink cursor-pointer flex items-center justify-center gap-1.5"
         >
           <span>圖鑑</span>
-          <span id="header-dex-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-paperCard/90 text-ink border border-line">0/25</span>
+          <span id="header-dex-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-paperCard/90 text-ink border border-line">0/26</span>
         </button>
         <button
           id="tab-achievements"
@@ -120,7 +120,7 @@
           class="tab-btn press-btn flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-medium text-inkSubtle hover:text-ink cursor-pointer flex items-center justify-center gap-1.5"
         >
           <span>成就</span>
-          <span id="header-ach-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-paperCard/90 text-ink border border-line">0/10</span>
+          <span id="header-ach-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-paperCard/90 text-ink border border-line">0/11</span>
         </button>
         <button
           id="tab-notes"
@@ -157,7 +157,7 @@
               <h2 class="text-base sm:text-lg font-bold text-ink">基礎天然原料（點擊選取食材）</h2>
             </div>
             <p class="text-xs sm:text-sm text-inkSubtle mt-1">
-              原料架收錄十一項天然食材（含茶樹、甘蔗、牛奶、雞蛋、米、小麥、番茄、木薯、油、鹽與水）。點選可加入下方「已選食材」托盤，或送入各加工工坊處理。
+              原料架收錄十三項天然食材（含茶樹、甘蔗、豬、黃豆、牛奶、雞蛋、米、小麥、番茄、木薯、油、鹽與水）。點選可加入下方「已選食材」托盤，或送入各加工工坊處理。
             </p>
           </div>
           <div class="flex items-center gap-2 self-start sm:self-center">
@@ -167,8 +167,8 @@
           </div>
         </div>
 
-        <!-- Static Fallback + JS-Managed Grid of 11 Raw Ingredients -->
-        <div id="raw-ingredients-list" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5" aria-label="基礎天然原料清單">
+        <!-- Static Fallback + JS-Managed Grid of 13 Raw Ingredients -->
+        <div id="raw-ingredients-list" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2.5" aria-label="基礎天然原料清單">
           <button type="button" data-ingredient="茶樹" class="ingredient-chip press-btn flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-line bg-paper hover:border-terracotta/60 text-ink cursor-pointer">
             <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-300 flex items-center justify-center" aria-hidden="true">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-9"/><path d="M12 13c-4.5 0-7-3-7-6.5C5 3.5 8 2 12 2s7 1.5 7 4.5c0 3.5-2.5 6.5-7 6.5z"/><path d="M9 17h6"/></svg>
@@ -180,6 +180,18 @@
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v18"/><path d="M15 3v18"/><path d="M9 9h6"/><path d="M9 15h6"/></svg>
             </span>
             <span class="text-xs sm:text-sm font-bold">甘蔗</span>
+          </button>
+          <button type="button" data-ingredient="豬" class="ingredient-chip press-btn flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-line bg-paper hover:border-terracotta/60 text-ink cursor-pointer">
+            <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-900 border border-rose-300 flex items-center justify-center" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14c0-4 3.5-7 8-7 3.5 0 6.5 2 7.5 5l2 1-1.5 2.5L19 15c-1 2.5-3.5 4-6.5 4H9l-1 3H5.5l.5-3.5C5.3 16.5 5 15.3 5 14z"/><circle cx="16.5" cy="11" r="1"/></svg>
+            </span>
+            <span class="text-xs sm:text-sm font-bold">豬</span>
+          </button>
+          <button type="button" data-ingredient="黃豆" class="ingredient-chip press-btn flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-line bg-paper hover:border-terracotta/60 text-ink cursor-pointer">
+            <span class="w-8 h-8 rounded-lg bg-yellow-100/80 text-yellow-900 border border-yellow-400 flex items-center justify-center" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13c3-6 11-7 14-2-2 6-9 8-14 2z"/><circle cx="9.5" cy="12.5" r="1.5"/><circle cx="14.5" cy="11.5" r="1.5"/></svg>
+            </span>
+            <span class="text-xs sm:text-sm font-bold">黃豆</span>
           </button>
           <button type="button" data-ingredient="牛奶" class="ingredient-chip press-btn flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-line bg-paper hover:border-terracotta/60 text-ink cursor-pointer">
             <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-800 border border-sky-300 flex items-center justify-center" aria-hidden="true">
@@ -267,11 +279,11 @@
                 <h2 class="text-base sm:text-lg font-bold text-ink">已製成材料（加工儲藏架）</h2>
               </div>
               <span id="crafted-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-herbSoft text-herb border border-herb/30">
-                已解鎖 0 / 27 項
+                已解鎖 0 / 32 項
               </span>
             </div>
             <p class="text-xs sm:text-sm text-inkSubtle mb-3">
-              經下方工坊製茶發酵、切配、分蛋、提取、精煉、磨粉、榨汁或沖泡／烹煮製成之材料會保存於此，點選即可加入「已選食材」托盤。
+              經下方工坊製茶發酵、肉類分切、釀造發酵、切配、分蛋、提取、精煉、磨粉、榨汁或沖泡／烹煮製成之材料會保存於此，點選即可加入「已選食材」托盤。
             </p>
             <div id="crafted-ingredients-list" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" aria-label="已製成材料清單"></div>
           </div>
@@ -291,6 +303,55 @@
             <!-- Workshop Status Banner -->
             <div id="workshop-status" role="status" aria-live="polite" class="text-xs sm:text-sm text-inkSubtle bg-paper border border-line rounded-xl px-3.5 py-2.5">
               提示：請先點選上方對應之原料或加工材料，再啟動以下任一工坊按鈕。
+            </div>
+
+            <!-- Meat Butchery / Cutting Workshop (肉類分切工坊) -->
+            <div class="p-4 rounded-xl bg-paper/75 border border-line">
+              <div class="flex items-center gap-1.5 text-sm font-bold text-ink mb-1">
+                <svg class="w-4 h-4 text-rose-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 20l6-6" />
+                  <path d="M8.5 14.5L19 4c1.5 1.5 1.5 4 0 5.5L11.5 17l-3-2.5z" />
+                  <path d="M4 21h16" />
+                </svg>
+                <span>肉類分切工坊（豬 → 豬大腸／五花肉／豬排骨）</span>
+              </div>
+              <p class="text-xs text-inkSubtle mb-3">
+                選取天然「豬」進行部位拆解，可分切出魯菜名饌核心食材「豬大腸」，亦可拆取「五花肉」或「豬排骨」存入加工儲藏架。
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button id="btn-butcher-intestine" type="button" class="press-btn px-3 py-2.5 rounded-xl text-xs font-semibold bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 cursor-pointer">
+                  豬 → 豬大腸
+                </button>
+                <button id="btn-butcher-belly" type="button" class="press-btn px-3 py-2.5 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 cursor-pointer">
+                  豬 → 五花肉
+                </button>
+                <button id="btn-butcher-ribs" type="button" class="press-btn px-3 py-2.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-900 border border-stone-300 cursor-pointer">
+                  豬 → 豬排骨
+                </button>
+              </div>
+            </div>
+
+            <!-- Brewing & Fermentation Workshop (釀造發酵工坊) -->
+            <div class="p-4 rounded-xl bg-paper/75 border border-line">
+              <div class="flex items-center gap-1.5 text-sm font-bold text-ink mb-1">
+                <svg class="w-4 h-4 text-amber-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 2h8" />
+                  <path d="M9 2v3l-3 4v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9l-3-4V2" />
+                  <path d="M6 14h12" />
+                </svg>
+                <span>釀造發酵工坊（米＋水 → 料酒｜黃豆＋鹽＋水 → 醬油）</span>
+              </div>
+              <p class="text-xs text-inkSubtle mb-3">
+                以穀物與豆類入甕發酵提釀：選取「米」與「水」可釀造「料酒」去腥提香；選取「黃豆」、「鹽」與「水」（可選加「小麥」）可釀造醇厚「醬油」。
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button id="btn-brew-wine" type="button" class="press-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 cursor-pointer">
+                  米 + 水 → 釀造料酒
+                </button>
+                <button id="btn-brew-soy" type="button" class="press-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-900/15 hover:bg-amber-900/25 text-amber-950 border border-amber-800/40 cursor-pointer">
+                  黃豆 + 鹽 + 水 → 釀造醬油
+                </button>
+              </div>
             </div>
 
             <!-- Tea Processing & Fermentation Workshop (製茶發酵工坊) -->
@@ -585,11 +646,11 @@
             <h2 class="text-lg sm:text-xl font-bold text-ink">
               菜式實驗圖鑑
               <span id="dex-counter" class="ml-1.5 text-sm font-bold px-3 py-1 rounded-full bg-terracottaSoft text-terracotta border border-terracotta/30">
-                0 / 25
+                0 / 26
               </span>
             </h2>
             <p class="text-xs sm:text-sm text-inkSubtle mt-1">
-              圖鑑共收錄二十五款精選菜式與飲品。符合食材組合、烹調技法與指定分鐘範圍（或經榨汁機鮮榨）即可解鎖收錄。
+              圖鑑共收錄二十六款精選菜式與飲品。符合食材組合、烹調技法與指定分鐘範圍（或經榨汁機鮮榨）即可解鎖收錄。
             </p>
           </div>
 
@@ -681,11 +742,11 @@
             <h2 class="text-lg sm:text-xl font-bold text-ink">
               實驗室榮譽成就
               <span id="ach-counter" class="ml-1.5 text-sm font-bold px-3 py-1 rounded-full bg-herbSoft text-herb border border-herb/30">
-                0 / 10
+                0 / 11
               </span>
             </h2>
             <p class="text-xs sm:text-sm text-inkSubtle mt-1">
-              完成各項製茶發酵、切配加工、糖分精煉、分蛋工藝及指定菜式實驗，逐步點亮實驗室榮譽徽章。
+              完成各項製茶發酵、肉類分切、釀造發酵、切配加工、糖分精煉、分蛋工藝及指定菜式實驗，逐步點亮實驗室榮譽徽章。
             </p>
           </div>
         </div>
@@ -719,7 +780,7 @@
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "food_lab_guide_formal_v6";
+      const STORAGE_KEY = "food_lab_guide_formal_v7";
       const MIN_MINUTES = 1;
       const MAX_MINUTES = 30;
       const DEFAULT_MINUTES = 5;
@@ -737,18 +798,18 @@
         return memoryStorageFallback;
       }
 
-      function safeWriteStorage(serialized) {
-        memoryStorageFallback = serialized;
+      function safeWriteStorage(value) {
+        memoryStorageFallback = value;
         try {
           if (typeof window !== "undefined" && window.localStorage) {
-            window.localStorage.setItem(STORAGE_KEY, serialized);
+            window.localStorage.setItem(STORAGE_KEY, value);
           }
         } catch (err) {
-          // Ignore storage quota or sandbox errors safely
+          // Fallback to in-memory variable if localStorage is restricted
         }
       }
 
-      // 11 Raw Ingredients with custom inline SVG emblems (Tea starts from raw 茶樹)
+      // 13 Raw Ingredients with custom inline SVG emblems (Tea starts from raw 茶樹; includes 豬 and 黃豆)
       const RAW_INGREDIENTS = [
         {
           id: "tea-tree",
@@ -761,6 +822,18 @@
           name: "甘蔗",
           badgeBg: "bg-herbSoft text-herb border-herb/30",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v18"/><path d="M15 3v18"/><path d="M9 9h6"/><path d="M9 15h6"/></svg>'
+        },
+        {
+          id: "pig",
+          name: "豬",
+          badgeBg: "bg-rose-50 text-rose-900 border-rose-300",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14c0-4 3.5-7 8-7 3.5 0 6.5 2 7.5 5l2 1-1.5 2.5L19 15c-1 2.5-3.5 4-6.5 4H9l-1 3H5.5l.5-3.5C5.3 16.5 5 15.3 5 14z"/><circle cx="16.5" cy="11" r="1"/></svg>'
+        },
+        {
+          id: "soybean",
+          name: "黃豆",
+          badgeBg: "bg-yellow-100/80 text-yellow-900 border-yellow-400",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13c3-6 11-7 14-2-2 6-9 8-14 2z"/><circle cx="9.5" cy="12.5" r="1.5"/><circle cx="14.5" cy="11.5" r="1.5"/></svg>'
         },
         {
           id: "milk",
@@ -818,8 +891,43 @@
         }
       ];
 
-      // 27 Crafted / Processed Ingredients (Includes Tea Leaves -> Brewed Teas)
+      // 32 Crafted / Processed Ingredients (Includes pork cuts & brewed condiments)
       const CRAFTED_INGREDIENTS = [
+        {
+          id: "pork-intestine",
+          name: "豬大腸",
+          sourceHint: "肉類分切工坊",
+          badgeBg: "bg-rose-100 text-rose-950 border-rose-400",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9c2-3 5-3 7 0s5 3 7 0"/><path d="M5 15c2-3 5-3 7 0s5 3 7 0"/></svg>'
+        },
+        {
+          id: "pork-belly",
+          name: "五花肉",
+          sourceHint: "肉類分切工坊",
+          badgeBg: "bg-rose-50 text-rose-900 border-rose-300",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 10h16"/><path d="M4 14h16"/></svg>'
+        },
+        {
+          id: "pork-ribs",
+          name: "豬排骨",
+          sourceHint: "肉類分切工坊",
+          badgeBg: "bg-stone-100 text-stone-900 border-stone-300",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12"/><path d="M8 7v11"/><path d="M12 7v11"/><path d="M16 7v11"/></svg>'
+        },
+        {
+          id: "cooking-wine",
+          name: "料酒",
+          sourceHint: "米＋水釀造發酵",
+          badgeBg: "bg-amber-100 text-amber-900 border-amber-300",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8"/><path d="M9 2v4l-2 3v11a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9l-2-3V2"/></svg>'
+        },
+        {
+          id: "soy-sauce",
+          name: "醬油",
+          sourceHint: "黃豆＋鹽＋水釀造",
+          badgeBg: "bg-amber-900/15 text-amber-950 border-amber-800/40",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8"/><path d="M10 3v3l-3 4v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V10l-3-4V3"/><path d="M7.5 14h9"/></svg>'
+        },
         {
           id: "black-tea-leaves",
           name: "紅茶茶葉",
@@ -1018,7 +1126,7 @@
         "甘蔗": { "切塊": "甘蔗塊", "切片": "甘蔗片" }
       };
 
-      // 25 Curated Recipes in formal Traditional Chinese written prose (書面語)
+      // 26 Curated Recipes in formal Traditional Chinese written prose (書面語)
       const RECIPES = [
         {
           id: "plain-boiled-egg",
@@ -1325,10 +1433,41 @@
           maxMinutes: 28,
           desc: "將麵粉、雞蛋、牛奶與白糖或砂糖打發拌勻後烘焙十八至二十八分鐘，表皮微焦、蓬鬆綿密。",
           dexIngredients: "麵粉 + 雞蛋 + 牛奶 + 白糖（或 砂糖）"
+        },
+        {
+          id: "nine-turn-pork-intestine",
+          name: "九轉大腸",
+          required: ["豬大腸", "醬油", "料酒", "油"],
+          requiredOneOf: ["紅糖", "片糖", "黑糖", "白糖", "砂糖"],
+          optionalOneOf: ["水"],
+          methods: ["燜", "炒"],
+          minMinutes: 14,
+          maxMinutes: 28,
+          desc: "源自清代山東魯菜之傳統名饌，以分切所得之豬大腸搭配釀造醬油、料酒、食用油與糖類（可選加少許清水），經翻炒上色與慢火燜製十四至二十八分鐘，色澤紅褐油潤、軟嫩入味，酸甜香醇層次分明。",
+          dexIngredients: "豬大腸 + 醬油 + 料酒 + 油 + 糖類（紅糖／片糖／黑糖／白糖／砂糖，可選加 水）"
         }
       ];
 
-      // 10 Achievements Definition
+      const COOKING_METHODS = ["常溫", "沖泡", "烹煮", "烘焙", "蒸", "炸", "水煮", "炒"];
+
+      function setCookingMethod(method) {
+        if (!COOKING_METHODS.includes(method)) return;
+        currentMethod = method;
+
+        const selectEl = document.getElementById("method-select");
+        if (selectEl) {
+          selectEl.value = method;
+        }
+
+        document.querySelectorAll(".method-chip").forEach((btn) => {
+          const isMatch = btn.getAttribute("data-method") === method;
+          btn.className = isMatch
+            ? "method-chip press-btn px-2 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-terracotta text-white border border-terracottaDark cursor-pointer"
+            : "method-chip press-btn px-2 py-2 rounded-xl text-xs sm:text-sm font-medium bg-paper hover:bg-terracottaSoft text-ink border border-line cursor-pointer";
+        });
+      }
+
+      // 11 Achievements Definition
       const ACHIEVEMENTS = [
         {
           id: "ach-first-step",
@@ -1378,7 +1517,12 @@
         {
           id: "ach-full-dex",
           title: "滿漢全席宗師",
-          desc: "解鎖圖鑑中全部二十五款精選菜式與飲品。"
+          desc: "解鎖圖鑑中全部二十六款精選菜式與飲品。"
+        },
+        {
+          id: "ach-nine-turn-master",
+          title: "魯菜九轉宗師",
+          desc: "經肉類分切與釀造發酵後，成功烹製出經典名饌「九轉大腸」。"
         }
       ];
 
@@ -1489,7 +1633,8 @@
             state.crafted.includes("珍珠") &&
             (state.unlocked.includes("brown-sugar-pearl-fresh-milk") ||
               state.unlocked.includes("brown-sugar-pearl-milk-tea")),
-          "ach-full-dex": state.unlocked.length >= RECIPES.length
+          "ach-full-dex": state.unlocked.length >= RECIPES.length,
+          "ach-nine-turn-master": state.unlocked.includes("nine-turn-pork-intestine")
         };
 
         let newlyUnlocked = false;
@@ -1633,6 +1778,7 @@
       }
 
       function toggleIngredient(name) {
+        if (!findIngredientMeta(name)) return;
         if (selectedIngredients.includes(name)) {
           selectedIngredients = selectedIngredients.filter((item) => item !== name);
         } else {
@@ -1821,18 +1967,49 @@
         );
       }
 
-      // Update Cooking Method UI
-      function setCookingMethod(method) {
-        currentMethod = method;
-        const selectEl = document.getElementById("method-select");
-        if (selectEl) selectEl.value = method;
+      // Brewing handler: 米 + 水 -> 料酒
+      function handleBrewCookingWineAction() {
+        const hasRice = selectedIngredients.includes("米");
+        const hasWater = selectedIngredients.includes("水");
+        if (!hasRice || !hasWater) {
+          setWorkshopStatus(
+            "無法釀造「料酒」：請同時選取「米」與「水」。",
+            false
+          );
+          return;
+        }
+        unlockCraftedItem("料酒", ["米", "水"]);
+        recordNote("【釀造發酵】米 + 水 → 料酒（已存入加工儲藏架並選取）");
+        setWorkshopStatus(
+          "已完成「米 + 水」釀造發酵，製成「料酒」，已存入加工儲藏架並自動選取。",
+          true
+        );
+      }
 
-        document.querySelectorAll(".method-chip").forEach((btn) => {
-          const isMatch = btn.getAttribute("data-method") === method;
-          btn.className = isMatch
-            ? "method-chip press-btn px-2 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-terracotta text-white border border-terracottaDark cursor-pointer"
-            : "method-chip press-btn px-2 py-2 rounded-xl text-xs sm:text-sm font-medium bg-paper hover:bg-terracottaSoft text-ink border border-line cursor-pointer";
-        });
+      // Brewing handler: 黃豆 + 鹽 + 水 (+ optional 小麥) -> 醬油
+      function handleBrewSoySauceAction() {
+        const hasSoy = selectedIngredients.includes("黃豆");
+        const hasSalt = selectedIngredients.includes("鹽");
+        const hasWater = selectedIngredients.includes("水");
+        if (!hasSoy || !hasSalt || !hasWater) {
+          setWorkshopStatus(
+            "無法釀造「醬油」：請同時選取「黃豆」、「鹽」與「水」（可額外加入「小麥」增添穀香）。",
+            false
+          );
+          return;
+        }
+        const hasWheat = selectedIngredients.includes("小麥");
+        unlockCraftedItem("醬油", ["黃豆", "鹽", "水"]);
+        const noteText = hasWheat
+          ? "【釀造發酵】黃豆 + 小麥 + 鹽 + 水 → 醬油（已存入加工儲藏架並選取）"
+          : "【釀造發酵】黃豆 + 鹽 + 水 → 醬油（已存入加工儲藏架並選取）";
+        recordNote(noteText);
+        setWorkshopStatus(
+          hasWheat
+            ? "已完成「黃豆 + 小麥 + 鹽 + 水」釀造發酵，製成醇厚「醬油」，已存入加工儲藏架並自動選取。"
+            : "已完成「黃豆 + 鹽 + 水」釀造發酵，製成「醬油」，已存入加工儲藏架並自動選取。",
+          true
+        );
       }
 
       // Update Time UI (1-30 minutes)
@@ -2228,6 +2405,32 @@
         // Egg Separation button
         const btnSeparateEgg = document.getElementById("btn-separate-egg");
         if (btnSeparateEgg) btnSeparateEgg.addEventListener("click", handleSeparateEggAction);
+
+        // Meat Butchery Workshop buttons (豬 -> 豬大腸 / 五花肉 / 豬排骨)
+        const btnButcherIntestine = document.getElementById("btn-butcher-intestine");
+        const btnButcherBelly = document.getElementById("btn-butcher-belly");
+        const btnButcherRibs = document.getElementById("btn-butcher-ribs");
+        if (btnButcherIntestine) {
+          btnButcherIntestine.addEventListener("click", () =>
+            transformSingleIngredient("豬", "豬大腸", "肉類分切工坊")
+          );
+        }
+        if (btnButcherBelly) {
+          btnButcherBelly.addEventListener("click", () =>
+            transformSingleIngredient("豬", "五花肉", "肉類分切工坊")
+          );
+        }
+        if (btnButcherRibs) {
+          btnButcherRibs.addEventListener("click", () =>
+            transformSingleIngredient("豬", "豬排骨", "肉類分切工坊")
+          );
+        }
+
+        // Brewing & Fermentation Workshop buttons
+        const btnBrewWine = document.getElementById("btn-brew-wine");
+        const btnBrewSoy = document.getElementById("btn-brew-soy");
+        if (btnBrewWine) btnBrewWine.addEventListener("click", handleBrewCookingWineAction);
+        if (btnBrewSoy) btnBrewSoy.addEventListener("click", handleBrewSoySauceAction);
 
         // Tapioca pearl buttons
         const btnExtract = document.getElementById("btn-extract-tapioca");
