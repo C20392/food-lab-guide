@@ -80,7 +80,7 @@
           </span>
           <div>
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-ink leading-tight">食物實驗圖鑑</h1>
-            <p class="text-[11px] sm:text-xs text-inkSubtle">Food Lab Guide · 天然原料與烹調實驗室</p>
+            <p class="text-[11px] sm:text-xs text-inkSubtle">Food Lab Guide · 地球古法飲食文明復興計畫</p>
           </div>
         </div>
       </div>
@@ -146,18 +146,49 @@
 
   <!-- Main Workspace -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
+    <!-- Worldview Prologue Banner & Culinary Civilization Rank -->
+    <section aria-label="世界觀序章與人類飲食復興等級" class="mb-5 bg-paperCard border border-line rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-950 text-amber-50">
+            計畫檔案 · 廚藝復興
+          </span>
+          <span id="civilization-rank-badge" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-terracottaSoft text-terracottaDark border border-terracotta/30">
+            人類飲食等級：Lv.0 僅限標準營養塊（味覺荒漠期）
+          </span>
+        </div>
+        <button
+          id="toggle-prologue-btn"
+          type="button"
+          aria-expanded="true"
+          aria-controls="prologue-body"
+          class="press-btn self-start sm:self-auto px-3 py-1.5 rounded-lg bg-paperMuted hover:bg-terracottaSoft text-ink text-xs font-medium border border-line cursor-pointer"
+        >
+          收合背景序章
+        </button>
+      </div>
+      <div id="prologue-body" class="mt-3 pt-3 border-t border-line/80 text-xs sm:text-sm text-inkSubtle leading-relaxed space-y-1.5">
+        <p class="text-ink font-medium">
+          自古法烹飪技藝失傳後，人類世代僅能依賴標準化的無味「營養塊」維生。如今，古籍與原始農畜樣本重新出土——請運用眼前的實驗爐灶與工坊，從零推演火候與配比，重現失落已久的地球美食圖鑑。
+        </p>
+        <p id="civilization-rank-desc" class="text-xs text-inkSubtle">
+          當前膳食現況：全球配給站僅供應編號 00 標準營養塊；成功重現任一道古法佳餚即可點亮味覺復興火種。
+        </p>
+      </div>
+    </section>
+
     <!-- TAB 1: 實驗室 (Laboratory) -->
     <section id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" class="panel-section block space-y-5">
-      <!-- TOP PROMINENT CARD: 基礎天然原料 (11 Raw Ingredients Shelf) -->
+      <!-- TOP PROMINENT CARD: 基礎天然原料 (13 Raw Ingredients Shelf) -->
       <div class="bg-paperCard border-2 border-terracotta/30 rounded-2xl p-4 sm:p-6 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
           <div>
             <div class="flex items-center gap-2">
               <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-terracotta text-white text-xs font-bold">一</span>
-              <h2 class="text-base sm:text-lg font-bold text-ink">基礎天然原料（點擊選取食材）</h2>
+              <h2 class="text-base sm:text-lg font-bold text-ink">出土原始農畜樣本（點擊選取食材）</h2>
             </div>
             <p class="text-xs sm:text-sm text-inkSubtle mt-1">
-              原料架收錄十三項天然食材（含茶樹、甘蔗、豬、黃豆、牛奶、雞蛋、米、小麥、番茄、木薯、油、鹽與水）。點選可加入下方「已選食材」托盤，或送入各加工工坊處理。
+              樣本庫收錄十三項出土天然食材（含茶樹、甘蔗、豬、黃豆、牛奶、雞蛋、米、小麥、番茄、木薯、油、鹽與水）。點選可加入下方「已選食材」托盤，或送入各復原工坊處理。
             </p>
           </div>
           <div class="flex items-center gap-2 self-start sm:self-center">
@@ -305,16 +336,47 @@
               提示：請先點選上方對應之原料或加工材料，再啟動以下任一工坊按鈕。
             </div>
 
-            <!-- Meat Butchery / Cutting Workshop (肉類分切工坊) -->
-            <div class="p-4 rounded-xl bg-paper/75 border border-line">
-              <div class="flex items-center gap-1.5 text-sm font-bold text-ink mb-1">
-                <svg class="w-4 h-4 text-rose-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M3 20l6-6" />
-                  <path d="M8.5 14.5L19 4c1.5 1.5 1.5 4 0 5.5L11.5 17l-3-2.5z" />
-                  <path d="M4 21h16" />
-                </svg>
-                <span>肉類分切工坊（豬 → 豬大腸／五花肉／豬排骨）</span>
+            <!-- Dynamic Raw Ingredient Processing & Quick-Action Workshop (原料初級加工坊) -->
+            <div id="raw-processing-workshop" class="p-4 rounded-xl bg-terracottaSoft/45 border border-terracotta/35">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <div class="flex items-center gap-1.5 text-sm font-bold text-terracottaDark">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2v4" />
+                    <path d="m16.2 7.8 2.9-2.9" />
+                    <path d="M18 12h4" />
+                    <path d="m16.2 16.2 2.9 2.9" />
+                    <path d="M12 18v4" />
+                    <path d="m4.9 19.1 2.9-2.9" />
+                    <path d="M2 12h4" />
+                    <path d="m4.9 4.9 2.9 2.9" />
+                  </svg>
+                  <span>原料初級加工與即時工坊（點選原料自動顯示可用工序）</span>
+                </div>
+                <span id="raw-workshop-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-paperCard text-terracottaDark border border-terracotta/30">
+                  待選取原料
+                </span>
               </div>
+              <p class="text-xs text-inkSubtle mb-3">
+                選取任一天然原料（如番茄榨取番茄汁、黃豆磨製豆漿豆腐、牛奶提煉奶油芝士、米磨米粉等），此處將即時顯示對應一鍵加工按鈕。
+              </p>
+              <div id="raw-quick-actions" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                <div class="col-span-full text-xs text-inkSubtle bg-paperCard/80 border border-dashed border-line rounded-lg px-3 py-2 text-center">
+                  請先點擊上方「出土原始農畜樣本」中的任一食材（例如「番茄」），系統將在此顯示可轉化的半成品選項。
+                </div>
+              </div>
+            </div>
+
+            <!-- Meat Butchery / Cutting Workshop (肉類分切工坊) -->
+          <div class="bg-paperCard border border-line rounded-2xl p-4 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-herb text-white text-xs font-bold">二</span>
+                <h2 class="text-base sm:text-lg font-bold text-ink">已製成材料（加工儲藏架）</h2>
+              </div>
+              <span id="crafted-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-herbSoft text-herb border border-herb/30">
+                已解鎖 0 / 39 項
+              </span>
+            </div>
               <p class="text-xs text-inkSubtle mb-3">
                 選取天然「豬」進行部位拆解，可分切出魯菜名饌核心食材「豬大腸」，亦可拆取「五花肉」或「豬排骨」存入加工儲藏架。
               </p>
@@ -627,10 +689,10 @@
               class="p-4 rounded-xl border border-line bg-paper/90"
             >
               <div id="result-title" class="text-sm sm:text-base font-bold text-ink mb-1">
-                等待進行實驗
+                爐灶待機中（目前僅有標準營養塊配給）
               </div>
               <div id="result-desc" class="text-xs sm:text-sm text-inkSubtle leading-relaxed">
-                請點選上方食材、選擇烹調方式並設定一至三十分鐘，再按下「開始烹調實驗」。
+                請點選上方出土農畜樣本、選擇古法烹調技法並設定一至三十分鐘，再按下「開始烹調實驗」嘗試重現地球佳餚。
               </div>
             </div>
           </div>
@@ -644,13 +706,13 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-5 border-b border-line">
           <div>
             <h2 class="text-lg sm:text-xl font-bold text-ink">
-              菜式實驗圖鑑
+              地球失落美食重建圖鑑
               <span id="dex-counter" class="ml-1.5 text-sm font-bold px-3 py-1 rounded-full bg-terracottaSoft text-terracotta border border-terracotta/30">
                 0 / 26
               </span>
             </h2>
             <p class="text-xs sm:text-sm text-inkSubtle mt-1">
-              圖鑑共收錄二十六款精選菜式與飲品。符合食材組合、烹調技法與指定分鐘範圍（或經榨汁機鮮榨）即可解鎖收錄。
+              圖鑑共收錄二十六款失傳古法菜式與飲品。符合食材組合、烹調技法與指定分鐘範圍（或經榨汁機鮮榨）即可寫入「古法飲食重建紀錄」，逐步擺脫單調的營養塊時代。
             </p>
           </div>
 
@@ -773,7 +835,7 @@
   </main>
 
   <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-xs text-inkSubtle">
-    食物實驗圖鑑 Food Lab Guide · 探索天然食材轉化與烹調火候之奧秘
+    食物實驗圖鑑 Food Lab Guide · 告別標準營養塊，重建地球失落飲食文明
   </footer>
 
   <script>
@@ -784,6 +846,68 @@
       const MIN_MINUTES = 1;
       const MAX_MINUTES = 30;
       const DEFAULT_MINUTES = 5;
+
+      // Culinary Civilization Ranks based on unlocked recipes out of 26
+      const CIVILIZATION_RANKS = [
+        {
+          min: 0,
+          max: 0,
+          badge: "Lv.0 僅限標準營養塊（味覺荒漠期）",
+          desc: "當前膳食現況：全球配給站僅供應無味標準營養塊；成功重現任一道古法佳餚即可點亮味覺復興火種。"
+        },
+        {
+          min: 1,
+          max: 5,
+          badge: "Lv.1 古法火種見習生（味覺初醒）",
+          desc: "重建進展：首批古法料理樣本重現於世，研究員首次見識到超越標準營養塊的香氣與溫度。"
+        },
+        {
+          min: 6,
+          max: 12,
+          badge: "Lv.2 食材重組研究員（風味復甦）",
+          desc: "重建進展：你已掌握多種加工與烹調規律，酸甜鹹香正逐步取代配給站的單調營養塊。"
+        },
+        {
+          min: 13,
+          max: 20,
+          badge: "Lv.3 傳統技藝復原師（百味重現）",
+          desc: "重建進展：超過半數失落食譜已成功復原，地球各地的古法灶火重新燃起。"
+        },
+        {
+          min: 21,
+          max: 25,
+          badge: "Lv.4 地球飲食文化學者（盛世前夕）",
+          desc: "重建進展：絕大多數經典菜餚已登錄在案，人類距離徹底告別營養塊時代僅剩最後幾道名饌。"
+        },
+        {
+          min: 26,
+          max: 26,
+          badge: "Lv.5 地球廚藝復興宗師（味覺文明重建完成）",
+          desc: "重建進展：二十六道古法飲食圖鑑全數復原！標準營養塊正式走入歷史，人類味覺文明重獲新生。"
+        }
+      ];
+
+      function updateCivilizationRank() {
+        const count = state.unlocked.length;
+        const rank =
+          CIVILIZATION_RANKS.find((r) => count >= r.min && count <= r.max) ||
+          CIVILIZATION_RANKS[0];
+
+        const rankBadge = document.getElementById("civilization-rank-badge");
+        const rankDesc = document.getElementById("civilization-rank-desc");
+        if (rankBadge) {
+          rankBadge.textContent = `人類飲食等級：${rank.badge}`;
+          rankBadge.className =
+            count >= RECIPES.length
+              ? "text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-herbSoft text-herb border border-herb/40"
+              : count > 0
+              ? "text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-950 border border-amber-400"
+              : "text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-terracottaSoft text-terracottaDark border border-terracotta/30";
+        }
+        if (rankDesc) {
+          rankDesc.textContent = rank.desc;
+        }
+      }
 
       // Safe storage wrapper with in-memory fallback for sandboxed environments
       let memoryStorageFallback = null;
@@ -814,84 +938,123 @@
         {
           id: "tea-tree",
           name: "茶樹",
+          category: "天然農產",
+          sourceHint: "原始茶樹樣本",
+          desc: "出土之天然茶樹嫩葉樣本，可於製茶發酵工坊製成各類茶葉。",
           badgeBg: "bg-emerald-50 text-emerald-800 border-emerald-300",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-9"/><path d="M12 13c-4.5 0-7-3-7-6.5C5 3.5 8 2 12 2s7 1.5 7 4.5c0 3.5-2.5 6.5-7 6.5z"/><path d="M9 17h6"/></svg>'
         },
         {
           id: "sugarcane",
           name: "甘蔗",
+          category: "天然農產",
+          sourceHint: "原始蔗莖樣本",
+          desc: "富含天然蔗糖之原始作物，可切配、榨汁或熬煉為各類糖品。",
           badgeBg: "bg-herbSoft text-herb border-herb/30",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v18"/><path d="M15 3v18"/><path d="M9 9h6"/><path d="M9 15h6"/></svg>'
         },
         {
           id: "pig",
           name: "豬",
+          category: "天然畜產",
+          sourceHint: "原始畜產樣本",
+          desc: "完整復育之原始家豬樣本，須經肉類分切工坊拆解為各部位肉材。",
           badgeBg: "bg-rose-50 text-rose-900 border-rose-300",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14c0-4 3.5-7 8-7 3.5 0 6.5 2 7.5 5l2 1-1.5 2.5L19 15c-1 2.5-3.5 4-6.5 4H9l-1 3H5.5l.5-3.5C5.3 16.5 5 15.3 5 14z"/><circle cx="16.5" cy="11" r="1"/></svg>'
         },
         {
           id: "soybean",
           name: "黃豆",
+          category: "天然豆穀",
+          sourceHint: "原始豆類樣本",
+          desc: "富含蛋白質之古老豆類樣本，為釀造醇厚醬油之核心原料。",
           badgeBg: "bg-yellow-100/80 text-yellow-900 border-yellow-400",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13c3-6 11-7 14-2-2 6-9 8-14 2z"/><circle cx="9.5" cy="12.5" r="1.5"/><circle cx="14.5" cy="11.5" r="1.5"/></svg>'
         },
         {
           id: "milk",
           name: "牛奶",
+          category: "天然乳品",
+          sourceHint: "原始鮮乳樣本",
+          desc: "乳香濃郁之新鮮牛乳，可用於調製奶茶、燉蛋及烘焙點心。",
           badgeBg: "bg-sky-50 text-sky-800 border-sky-300",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8"/><path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/></svg>'
         },
         {
           id: "egg",
           name: "雞蛋",
+          category: "天然禽蛋",
+          sourceHint: "原始禽蛋樣本",
+          desc: "營養均衡之完整雞蛋，可直接烹調或送入分蛋工坊分離蛋黃與蛋白。",
           badgeBg: "bg-amber-50 text-amber-800 border-amber-300",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.97 0 8-3.58 8-8 0-4.5-3.5-11-8-11S4 9.5 4 14c0 4.42 3.03 8 8 8Z"/></svg>'
         },
         {
           id: "rice",
           name: "米",
+          category: "天然穀物",
+          sourceHint: "原始稻穀樣本",
+          desc: "顆粒飽滿之稻米樣本，可蒸煮成白飯，亦可與水入甕釀造料酒。",
           badgeBg: "bg-stone-100 text-stone-800 border-stone-300",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="9" cy="10" rx="2.5" ry="4.5" transform="rotate(-25 9 10)"/><ellipse cx="15" cy="14" rx="2.5" ry="4.5" transform="rotate(20 15 14)"/></svg>'
         },
         {
           id: "wheat",
           name: "小麥",
+          category: "天然穀物",
+          sourceHint: "原始麥穗樣本",
+          desc: "金黃麥粒樣本，經石磨研磨可製成麵粉，亦可輔助釀造醬油。",
           badgeBg: "bg-yellow-50 text-yellow-800 border-yellow-300",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/></svg>'
         },
         {
           id: "tomato",
           name: "番茄",
+          category: "天然蔬果",
+          sourceHint: "原始茄果樣本",
+          desc: "酸甜多汁之番茄樣本，可榨取番茄汁或切塊、切絲、切片入饌。",
           badgeBg: "bg-rose-50 text-rose-700 border-rose-300",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 5c-1.5-2-4-2-5-1"/><path d="M12 5c1.5-2 4-2 5-1"/><path d="M12 2v4"/></svg>'
         },
         {
           id: "cassava",
           name: "木薯",
+          category: "天然根莖",
+          sourceHint: "原始塊根樣本",
+          desc: "富含澱粉之根莖作物，可切配、提取木薯粉並揉製成珍珠。",
           badgeBg: "bg-amber-100/80 text-amber-950 border-amber-400",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17c-1.5-2.5 1-7.5 6-10s9-2 10.5.5c1.5 2.5-1 7.5-6 10S6.5 19.5 5 17z"/><path d="M9 12l2 1"/><path d="M13 9l2 1"/></svg>'
         },
         {
           id: "oil",
           name: "油",
+          category: "基礎油脂",
+          sourceHint: "精煉植物油樣本",
+          desc: "煎炒、油炸與部分經典菜式不可或缺之基礎烹調油脂。",
           badgeBg: "bg-amber-100 text-amber-700 border-amber-300",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.5 4.5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.5-6.5 6-11z"/><circle cx="10.5" cy="14.5" r="1.5"/></svg>'
         },
         {
           id: "salt",
           name: "鹽",
+          category: "基礎調味",
+          sourceHint: "天然海鹽晶體",
+          desc: "百味之本，用於提鮮調味、醃漬或參與醬油釀造。",
           badgeBg: "bg-slate-100 text-slate-700 border-slate-300",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h8l1 12H7L8 8Z"/><path d="M9 8V5a3 3 0 0 1 6 0v3"/></svg>'
         },
         {
           id: "water",
           name: "水",
+          category: "基礎液體",
+          sourceHint: "潔淨山泉水樣本",
+          desc: "生命與烹調之源，可用於沖泡茶飲、蒸煮穀物、揉粉及釀造發酵。",
           badgeBg: "bg-blue-50 text-blue-700 border-blue-300",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><path d="M9 14a3 3 0 0 0 3 3"/></svg>'
         }
       ];
 
-      // 32 Crafted / Processed Ingredients (Includes pork cuts & brewed condiments)
+      // 39 Crafted / Processed Ingredients (Includes pork cuts, brewed condiments, dairy & grain/soy intermediates)
       const CRAFTED_INGREDIENTS = [
         {
           id: "pork-intestine",
@@ -927,6 +1090,55 @@
           sourceHint: "黃豆＋鹽＋水釀造",
           badgeBg: "bg-amber-900/15 text-amber-950 border-amber-800/40",
           svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8"/><path d="M10 3v3l-3 4v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V10l-3-4V3"/><path d="M7.5 14h9"/></svg>'
+        },
+        {
+          id: "soy-milk",
+          name: "豆漿",
+          sourceHint: "黃豆磨漿濾煮",
+          badgeBg: "bg-amber-50 text-amber-900 border-amber-300",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10l-1 11H8L7 8z"/><path d="M7.5 12h9"/></svg>'
+        },
+        {
+          id: "tofu",
+          name: "豆腐",
+          sourceHint: "黃豆點滷凝結",
+          badgeBg: "bg-stone-50 text-stone-800 border-stone-300",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="14" height="10" rx="2"/><path d="M5 12h14"/></svg>'
+        },
+        {
+          id: "fresh-cream",
+          name: "鮮奶油",
+          sourceHint: "牛奶乳脂分離",
+          badgeBg: "bg-sky-50 text-sky-900 border-sky-300",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16c0-4 3-7 6-9 3 2 6 5 6 9a6 6 0 0 1-12 0z"/></svg>'
+        },
+        {
+          id: "butter",
+          name: "黃油",
+          sourceHint: "牛奶攪打提煉",
+          badgeBg: "bg-yellow-100 text-yellow-900 border-yellow-400",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="16" height="7" rx="1.5"/></svg>'
+        },
+        {
+          id: "cheese",
+          name: "芝士",
+          sourceHint: "牛奶發酵熟成",
+          badgeBg: "bg-amber-100 text-amber-900 border-amber-400",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15l8-8 8 8H4z"/><circle cx="11" cy="13" r="1"/></svg>'
+        },
+        {
+          id: "rice-flour",
+          name: "米粉",
+          sourceHint: "米石磨研磨",
+          badgeBg: "bg-stone-100 text-stone-800 border-stone-300",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c2-5 5-8 8-8s6 3 8 8H4z"/></svg>'
+        },
+        {
+          id: "glutinous-rice-flour",
+          name: "糯米粉",
+          sourceHint: "米水磨細粉",
+          badgeBg: "bg-stone-50 text-stone-800 border-stone-300",
+          svg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c2-5 5-8 8-8s6 3 8 8H4z"/><path d="M8 14h8"/></svg>'
         },
         {
           id: "black-tea-leaves",
@@ -1637,17 +1849,17 @@
           "ach-nine-turn-master": state.unlocked.includes("nine-turn-pork-intestine")
         };
 
-        let newlyUnlocked = false;
+        let newlyUnlockedAny = false;
         ACHIEVEMENTS.forEach((ach) => {
           if (conditions[ach.id] && !state.achievements.includes(ach.id)) {
             state.achievements.push(ach.id);
-            newlyUnlocked = true;
-            state.notes.unshift(`【成就達成】解鎖榮譽徽章「${ach.title}」：${ach.desc}`);
-            showToast(`達成成就：${ach.title}`, ach.desc, "achievement");
+            newlyUnlockedAny = true;
+            state.notes.unshift(`【成就達成】${ach.title}：${ach.desc}`);
+            showToast(ach.title, ach.desc, "achievement");
           }
         });
 
-        if (newlyUnlocked) {
+        if (newlyUnlockedAny) {
           saveState();
           renderAchievements();
           renderNotes();
@@ -1656,7 +1868,9 @@
         }
       }
 
+      // Helper utilities for ingredient metadata and minute bounds
       function findIngredientMeta(name) {
+        if (!name || typeof name !== "string") return null;
         return (
           RAW_INGREDIENTS.find((item) => item.name === name) ||
           CRAFTED_INGREDIENTS.find((item) => item.name === name) ||
@@ -1665,12 +1879,281 @@
       }
 
       function clampMinutes(val) {
-        const num = parseInt(val, 10);
-        if (Number.isNaN(num)) return DEFAULT_MINUTES;
-        return Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, num));
+        const parsed = parseInt(val, 10);
+        if (Number.isNaN(parsed)) return DEFAULT_MINUTES;
+        return Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, parsed));
       }
 
-      // Render 11 Raw Ingredients prominently
+      function renderAll() {
+        renderRawIngredients();
+        renderCraftedIngredients();
+        renderSelectedTray();
+        renderDex();
+        renderAchievements();
+        renderNotes();
+      }
+
+      function checkAchievements() {
+        try {
+          const teaRecipeIds = [
+            "brewed-black-tea-pot",
+            "brewed-oolong-tea-pot",
+            "brewed-puerh-tea-pot",
+            "classic-hk-black-milk-tea",
+            "brown-sugar-pearl-milk-tea",
+            "puerh-brown-sugar-milk",
+            "oolong-fresh-milk-tea"
+          ];
+          const unlockedTeaCount = teaRecipeIds.filter((id) => state.unlocked.includes(id)).length;
+          const allSugars = ["紅糖", "黑糖", "白糖", "砂糖", "片糖"];
+          const allTeaLeaves = ["紅茶茶葉", "烏龍茶茶葉", "普洱茶葉"];
+
+          const conditions = {
+            "ach-first-step": state.notes.length >= 1,
+            "ach-tea-fermenter": allTeaLeaves.every((leaf) => state.crafted.includes(leaf)),
+            "ach-tea-connoisseur": unlockedTeaCount >= 2,
+            "ach-juicer-master":
+              state.unlocked.includes("fresh-sugarcane-juice") &&
+              state.unlocked.includes("fresh-tomato-juice"),
+            "ach-sugar-alchemist": allSugars.every((s) => state.crafted.includes(s)),
+            "ach-egg-splitter":
+              state.crafted.includes("蛋黃") && state.crafted.includes("蛋白"),
+            "ach-three-non-sticks": state.unlocked.includes("three-non-sticks"),
+            "ach-rice-expert":
+              state.crafted.includes("飯") &&
+              (state.unlocked.includes("golden-egg-fried-rice") ||
+                state.unlocked.includes("tomato-braised-rice")),
+            "ach-pearl-artisan":
+              state.crafted.includes("珍珠") &&
+              (state.unlocked.includes("brown-sugar-pearl-fresh-milk") ||
+                state.unlocked.includes("brown-sugar-pearl-milk-tea")),
+            "ach-full-dex": state.unlocked.length >= RECIPES.length,
+            "ach-nine-turn-master": state.unlocked.includes("nine-turn-pork-intestine")
+          };
+
+          let newlyUnlockedAny = false;
+          ACHIEVEMENTS.forEach((ach) => {
+            if (conditions[ach.id] && !state.achievements.includes(ach.id)) {
+              state.achievements.push(ach.id);
+              newlyUnlockedAny = true;
+              state.notes.unshift(`【成就達成】${ach.title}：${ach.desc}`);
+              showToast(ach.title, ach.desc, "achievement");
+            }
+          });
+
+          if (newlyUnlockedAny) {
+            saveState();
+            renderAchievements();
+            renderNotes();
+          } else {
+            renderAchievements();
+          }
+        } catch (err) {
+          console.error("Achievement check error:", err);
+        }
+      }
+
+      // Quick-action rules shown dynamically when a raw ingredient is selected
+      const RAW_QUICK_PROCESS_RULES = {
+        "番茄": [
+          {
+            label: "榨汁機：番茄 → 番茄汁（即時解鎖）",
+            tone: "bg-rose-100 hover:bg-rose-200 text-rose-950 border-rose-300",
+            run: () => handleJuicerAction("番茄", "番茄汁", "fresh-tomato-juice")
+          },
+          {
+            label: "砧板切配：番茄 → 番茄塊",
+            tone: "bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300",
+            run: () => transformSingleIngredient("番茄", "番茄塊", "砧板切塊")
+          },
+          {
+            label: "砧板切配：番茄 → 番茄片",
+            tone: "bg-amber-50 hover:bg-amber-100 text-amber-950 border-amber-300",
+            run: () => transformSingleIngredient("番茄", "番茄片", "砧板切片")
+          }
+        ],
+        "茶樹": [
+          {
+            label: "製茶工坊：茶樹 → 紅茶茶葉",
+            tone: "bg-red-50 hover:bg-red-100 text-red-900 border-red-300",
+            run: () => transformSingleIngredient("茶樹", "紅茶茶葉", "全發酵製茶")
+          },
+          {
+            label: "製茶工坊：茶樹 → 烏龍茶茶葉",
+            tone: "bg-teal-50 hover:bg-teal-100 text-teal-900 border-teal-300",
+            run: () => transformSingleIngredient("茶樹", "烏龍茶茶葉", "半發酵製茶")
+          },
+          {
+            label: "製茶工坊：茶樹 → 普洱茶葉",
+            tone: "bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-400",
+            run: () => transformSingleIngredient("茶樹", "普洱茶葉", "渥堆陳化製茶")
+          }
+        ],
+        "甘蔗": [
+          {
+            label: "榨汁機：甘蔗 → 甘蔗汁（即時解鎖）",
+            tone: "bg-lime-100 hover:bg-lime-200 text-lime-950 border-lime-300",
+            run: () => handleJuicerAction("甘蔗", "甘蔗汁", "fresh-sugarcane-juice")
+          },
+          {
+            label: "糖分精煉：甘蔗 → 紅糖",
+            tone: "bg-orange-100 hover:bg-orange-200 text-orange-950 border-orange-300",
+            run: () => transformSingleIngredient("甘蔗", "紅糖", "糖分精煉")
+          },
+          {
+            label: "砧板切配：甘蔗 → 甘蔗塊",
+            tone: "bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300",
+            run: () => transformSingleIngredient("甘蔗", "甘蔗塊", "砧板切塊")
+          }
+        ],
+        "牛奶": [
+          {
+            label: "乳品加工：牛奶 → 鮮奶油",
+            tone: "bg-sky-100 hover:bg-sky-200 text-sky-950 border-sky-300",
+            run: () => transformSingleIngredient("牛奶", "鮮奶油", "乳脂分離加工")
+          },
+          {
+            label: "乳品加工：牛奶 → 黃油",
+            tone: "bg-yellow-100 hover:bg-yellow-200 text-yellow-950 border-yellow-400",
+            run: () => transformSingleIngredient("牛奶", "黃油", "乳脂攪打提煉")
+          },
+          {
+            label: "乳品發酵：牛奶 → 芝士",
+            tone: "bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-400",
+            run: () => transformSingleIngredient("牛奶", "芝士", "乳酪發酵熟成")
+          }
+        ],
+        "米": [
+          {
+            label: "穀物磨粉：米 → 米粉",
+            tone: "bg-stone-100 hover:bg-stone-200 text-stone-900 border-stone-300",
+            run: () => transformSingleIngredient("米", "米粉", "稻米石磨研磨")
+          },
+          {
+            label: "穀物磨粉：米 → 糯米粉",
+            tone: "bg-amber-50 hover:bg-amber-100 text-amber-950 border-amber-300",
+            run: () => transformSingleIngredient("米", "糯米粉", "水磨糯米粉加工")
+          },
+          {
+            label: "釀造發酵：米 + 水 → 料酒",
+            tone: "bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300",
+            run: handleBrewCookingWineAction
+          }
+        ],
+        "小麥": [
+          {
+            label: "穀物磨粉：小麥 → 麵粉",
+            tone: "bg-yellow-100 hover:bg-yellow-200 text-yellow-950 border-yellow-300",
+            run: () => transformSingleIngredient("小麥", "麵粉", "穀物磨粉")
+          }
+        ],
+        "木薯": [
+          {
+            label: "砧板切配：木薯 → 木薯塊",
+            tone: "bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300",
+            run: () => transformSingleIngredient("木薯", "木薯塊", "砧板切塊")
+          },
+          {
+            label: "直接提取：木薯 → 木薯粉",
+            tone: "bg-stone-100 hover:bg-stone-200 text-stone-900 border-stone-300",
+            run: () => transformSingleIngredient("木薯", "木薯粉", "木薯澱粉提取")
+          },
+          {
+            label: "砧板切配：木薯 → 木薯片",
+            tone: "bg-amber-50 hover:bg-amber-100 text-amber-950 border-amber-300",
+            run: () => transformSingleIngredient("木薯", "木薯片", "砧板切片")
+          }
+        ],
+        "黃豆": [
+          {
+            label: "豆製品工坊：黃豆 → 豆漿",
+            tone: "bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300",
+            run: () => transformSingleIngredient("黃豆", "豆漿", "黃豆磨漿濾煮")
+          },
+          {
+            label: "豆製品工坊：黃豆 → 豆腐",
+            tone: "bg-stone-100 hover:bg-stone-200 text-stone-900 border-stone-300",
+            run: () => transformSingleIngredient("黃豆", "豆腐", "黃豆點滷凝結")
+          },
+          {
+            label: "釀造工坊：黃豆 + 鹽 + 水 → 醬油",
+            tone: "bg-amber-900/15 hover:bg-amber-900/25 text-amber-950 border-amber-800/40",
+            run: handleBrewSoySauceAction
+          }
+        ],
+        "豬": [
+          {
+            label: "肉類分切：豬 → 豬大腸",
+            tone: "bg-rose-100 hover:bg-rose-200 text-rose-950 border-rose-300",
+            run: () => transformSingleIngredient("豬", "豬大腸", "肉類分切工坊")
+          },
+          {
+            label: "肉類分切：豬 → 五花肉",
+            tone: "bg-amber-50 hover:bg-amber-100 text-amber-950 border-amber-300",
+            run: () => transformSingleIngredient("豬", "五花肉", "肉類分切工坊")
+          },
+          {
+            label: "肉類分切：豬 → 豬排骨",
+            tone: "bg-stone-100 hover:bg-stone-200 text-stone-900 border-stone-300",
+            run: () => transformSingleIngredient("豬", "豬排骨", "肉類分切工坊")
+          }
+        ],
+        "雞蛋": [
+          {
+            label: "分蛋工坊：雞蛋 → 蛋黃 + 蛋白",
+            tone: "bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300",
+            run: handleSeparateEggAction
+          }
+        ]
+      };
+
+      function renderRawQuickActions() {
+        const container = document.getElementById("raw-quick-actions");
+        const badge = document.getElementById("raw-workshop-badge");
+        if (!container) return;
+
+        const activeActions = [];
+        const matchedRaws = [];
+        selectedIngredients.forEach((ingName) => {
+          if (RAW_QUICK_PROCESS_RULES[ingName]) {
+            matchedRaws.push(ingName);
+            RAW_QUICK_PROCESS_RULES[ingName].forEach((rule) => activeActions.push(rule));
+          }
+        });
+
+        if (badge) {
+          badge.textContent =
+            matchedRaws.length > 0
+              ? `已選可加工原料：${matchedRaws.join("、")}`
+              : selectedIngredients.length > 0
+              ? `已選 ${selectedIngredients.length} 項材料`
+              : "待選取原料";
+        }
+
+        container.innerHTML = "";
+        if (activeActions.length === 0) {
+          const hint = document.createElement("div");
+          hint.className =
+            "col-span-full text-xs text-inkSubtle bg-paperCard/80 border border-dashed border-line rounded-lg px-3 py-2 text-center";
+          hint.textContent =
+            selectedIngredients.length === 0
+              ? "請先點擊上方「出土原始農畜樣本」中的任一食材（例如「番茄」），系統將在此顯示可轉化的半成品選項。"
+              : "目前選取之材料無需額外初級加工，可直接於右側「烹調爐具與時間設定」進行烹調實驗。";
+          container.appendChild(hint);
+          return;
+        }
+
+        activeActions.forEach((action) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `press-btn px-3 py-2.5 rounded-xl text-xs font-semibold border cursor-pointer text-left ${action.tone}`;
+          btn.textContent = action.label;
+          btn.addEventListener("click", action.run);
+          container.appendChild(btn);
+        });
+      }
+
+      // Render 13 Raw Ingredients prominently
       function renderRawIngredients() {
         const container = document.getElementById("raw-ingredients-list");
         if (!container) return;
@@ -1678,22 +2161,26 @@
         container.innerHTML = "";
         RAW_INGREDIENTS.forEach((item) => {
           const isSelected = selectedIngredients.includes(item.name);
+          const subtitle = item.sourceHint || item.category || "天然原料";
           const btn = document.createElement("button");
           btn.type = "button";
+          btn.title = item.desc || `${item.name}（${subtitle}）`;
           btn.setAttribute("data-ingredient", item.name);
           btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
           btn.className = isSelected
-            ? "ingredient-chip press-btn flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border-2 border-terracotta bg-terracottaSoft text-terracottaDark shadow-sm cursor-pointer"
-            : "ingredient-chip press-btn flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-line bg-paper hover:border-terracotta/60 text-ink cursor-pointer";
+            ? "ingredient-chip press-btn flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-terracotta bg-terracottaSoft text-terracottaDark shadow-sm text-left cursor-pointer"
+            : "ingredient-chip press-btn flex items-center gap-2.5 p-2.5 rounded-xl border border-line bg-paper hover:border-terracotta/60 text-ink text-left cursor-pointer";
 
           btn.innerHTML = `
-            <span class="w-8 h-8 rounded-lg ${item.badgeBg} border flex items-center justify-center" aria-hidden="true">
-              ${item.svg}
+            <span class="w-8 h-8 rounded-lg ${item.badgeBg || "bg-paperMuted text-ink border-line"} border flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
+              ${item.svg || ""}
             </span>
-            <span class="text-xs sm:text-sm font-bold">${item.name}</span>
+            <span class="min-w-0 pointer-events-none">
+              <span class="block text-xs sm:text-sm font-bold truncate">${item.name}</span>
+              <span class="block text-[11px] text-inkSubtle truncate">${subtitle}</span>
+            </span>
           `;
 
-          btn.addEventListener("click", () => toggleIngredient(item.name));
           container.appendChild(btn);
         });
       }
@@ -1720,24 +2207,26 @@
 
         CRAFTED_INGREDIENTS.filter((item) => state.crafted.includes(item.name)).forEach((item) => {
           const isSelected = selectedIngredients.includes(item.name);
+          const subtitle = item.sourceHint || item.category || "加工半成品";
           const btn = document.createElement("button");
           btn.type = "button";
+          btn.title = `${item.name}（${subtitle}）`;
+          btn.setAttribute("data-ingredient", item.name);
           btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
           btn.className = isSelected
             ? "press-btn flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-terracotta bg-terracottaSoft text-terracottaDark shadow-sm text-left cursor-pointer"
             : "press-btn flex items-center gap-2.5 p-2.5 rounded-xl border border-line bg-paper hover:border-terracotta/60 text-ink text-left cursor-pointer";
 
           btn.innerHTML = `
-            <span class="w-8 h-8 rounded-lg ${item.badgeBg} border flex items-center justify-center shrink-0" aria-hidden="true">
-              ${item.svg}
+            <span class="w-8 h-8 rounded-lg ${item.badgeBg || "bg-paperMuted text-ink border-line"} border flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
+              ${item.svg || ""}
             </span>
-            <span class="min-w-0">
+            <span class="min-w-0 pointer-events-none">
               <span class="block text-xs sm:text-sm font-bold truncate">${item.name}</span>
-              <span class="block text-[11px] text-inkSubtle truncate">${item.sourceHint}</span>
+              <span class="block text-[11px] text-inkSubtle truncate">${subtitle}</span>
             </span>
           `;
 
-          btn.addEventListener("click", () => toggleIngredient(item.name));
           container.appendChild(btn);
         });
       }
@@ -1749,6 +2238,7 @@
         if (countBadge) {
           countBadge.textContent = `已選 ${selectedIngredients.length} 項食材`;
         }
+        renderRawQuickActions();
         if (!preview) return;
 
         preview.innerHTML = "";
@@ -1778,15 +2268,23 @@
       }
 
       function toggleIngredient(name) {
-        if (!findIngredientMeta(name)) return;
-        if (selectedIngredients.includes(name)) {
-          selectedIngredients = selectedIngredients.filter((item) => item !== name);
-        } else {
-          selectedIngredients = [...selectedIngredients, name];
+        try {
+          if (!findIngredientMeta(name)) return;
+          if (!Array.isArray(state.selectedIngredients)) {
+            state.selectedIngredients = [];
+          }
+          if (state.selectedIngredients.includes(name)) {
+            state.selectedIngredients = state.selectedIngredients.filter((item) => item !== name);
+          } else {
+            state.selectedIngredients = [...state.selectedIngredients, name];
+          }
+          selectedIngredients = [...state.selectedIngredients];
+          renderRawIngredients();
+          renderCraftedIngredients();
+          renderSelectedTray();
+        } catch (err) {
+          console.error("Toggle ingredient error:", err);
         }
-        renderRawIngredients();
-        renderCraftedIngredients();
-        renderSelectedTray();
       }
 
       function setWorkshopStatus(message, isSuccess) {
@@ -1876,8 +2374,8 @@
 
         if (isNewDexUnlock && recipe) {
           showToast(
-            `即時解鎖圖鑑：${recipe.name}`,
-            `鮮榨製成「${targetJuiceName}」，無需額外烹調即收錄至圖鑑！`,
+            `古法飲食重建紀錄：${recipe.name}`,
+            `鮮榨製成「${targetJuiceName}」，無需額外烹調即收錄至重建圖鑑！`,
             "dex"
           );
         }
@@ -2099,20 +2597,15 @@
             if (!state.crafted.includes(matched.grantsCrafted)) {
               state.crafted.push(matched.grantsCrafted);
             }
-            selectedIngredients = [matched.grantsCrafted];
-            renderRawIngredients();
+            saveState();
             renderCraftedIngredients();
-            renderSelectedTray();
           }
 
-          saveState();
-          renderDex();
-
-          const noteEntry = `【實驗成功】${matched.name}（材料：${ingredientsText}｜技法：${currentMethod}｜時間：${currentMinutes} 分鐘）`;
+          const noteEntry = `【古法飲食重建】${matched.name}（材料：${ingredientsText}｜技法：${currentMethod}｜時間：${currentMinutes} 分鐘）`;
           recordNote(noteEntry);
 
           if (isNewUnlock) {
-            showToast(`解鎖新圖鑑：${matched.name}`, matched.desc, "dex");
+            showToast(`古法飲食重建紀錄：${matched.name}`, matched.desc, "dex");
           }
 
           if (resultBox) {
@@ -2120,32 +2613,40 @@
           }
           if (resultTitle) {
             resultTitle.textContent = isNewUnlock
-              ? `實驗成功！解鎖新圖鑑：「${matched.name}」`
-              : `實驗成功！製成「${matched.name}」`;
+              ? `古法飲食重建成功！解鎖圖鑑：「${matched.name}」`
+              : `古法飲食重現成功！製成「${matched.name}」`;
           }
           if (resultDesc) {
-            resultDesc.textContent = `${matched.desc}（本次條件：${ingredientsText}，${currentMethod} ${currentMinutes} 分鐘）`;
+            resultDesc.textContent = `${matched.desc}（重建紀錄：${ingredientsText}，${currentMethod} ${currentMinutes} 分鐘）`;
           }
         } else {
-          // Provide helpful diagnostic hint if ingredients matched a recipe but method or time differed
+          // Provide helpful diagnostic hint framed within the nutrient-block dystopia lore
           const ingredientMatchRecipe = RECIPES.find((recipe) => matchesRecipe(recipe, selectedIngredients));
-          let hintSuffix = "尚未符合圖鑑收錄之菜式配方，建議調整材料組合、烹調技法或時間後再行嘗試。";
+          let failureHeadline = "實驗失敗：樣本退化為焦糊殘渣";
+          let hintSuffix =
+            "成分比例或火候嚴重失衡，樣本已退化為無法辨識的焦糊殘渣（遠不如標準營養塊安全），請重新調整配比、技法或時間。";
+
           if (ingredientMatchRecipe) {
             if (!ingredientMatchRecipe.methods.includes(currentMethod)) {
-              hintSuffix = `材料比例已接近某款圖鑑菜式，但「${currentMethod}」並非合適之烹調技法，建議改用「${ingredientMatchRecipe.methods.join("或")}」。`;
+              failureHeadline = "實驗失敗：技法不符，退化為異變營養塊";
+              hintSuffix = `古籍比對顯示材料配比已接近某道失傳食譜，但「${currentMethod}」並非正確烹調方式，導致樣本退化為黏膩異變營養塊；建議改用「${ingredientMatchRecipe.methods.join("或")}」。`;
+            } else if (currentMinutes < ingredientMatchRecipe.minMinutes) {
+              failureHeadline = "實驗失敗：火候不足，退化為生澀營養糊";
+              hintSuffix = `材料與技法皆與古籍吻合，惟「${currentMinutes} 分鐘」加熱不足，成品退化為生澀無味的半熟營養糊（建議延長至 ${ingredientMatchRecipe.minMinutes} 至 ${ingredientMatchRecipe.maxMinutes} 分鐘）。`;
             } else {
-              hintSuffix = `材料與技法皆已吻合，惟「${currentMinutes} 分鐘」未落於理想火候區間（建議調整為 ${ingredientMatchRecipe.minMinutes} 至 ${ingredientMatchRecipe.maxMinutes} 分鐘）。`;
+              failureHeadline = "實驗失敗：過度烹調，退化為焦黑炭化塊";
+              hintSuffix = `材料與技法皆與古籍吻合，惟「${currentMinutes} 分鐘」火候過猛，風味盡失並退化為焦黑炭化塊（建議縮短至 ${ingredientMatchRecipe.minMinutes} 至 ${ingredientMatchRecipe.maxMinutes} 分鐘）。`;
             }
           }
 
-          const noteEntry = `【實驗紀錄】未收錄成品（材料：${ingredientsText}｜技法：${currentMethod}｜時間：${currentMinutes} 分鐘）`;
+          const noteEntry = `【實驗失敗】退化為無效殘渣（材料：${ingredientsText}｜技法：${currentMethod}｜時間：${currentMinutes} 分鐘）`;
           recordNote(noteEntry);
 
           if (resultBox) {
             resultBox.className = "p-4 rounded-xl border border-terracotta/40 bg-terracottaSoft/55 animate-soft-appear";
           }
           if (resultTitle) {
-            resultTitle.textContent = "實驗完成：未匹配圖鑑菜式";
+            resultTitle.textContent = failureHeadline;
           }
           if (resultDesc) {
             resultDesc.textContent = `使用「${ingredientsText}」以「${currentMethod}」烹調 ${currentMinutes} 分鐘。${hintSuffix}`;
@@ -2153,7 +2654,7 @@
         }
       }
 
-      // Render Dex (25 Recipes)
+      // Render Dex (26 Recipes)
       function renderDex() {
         const dexGrid = document.getElementById("dex-grid");
         const dexCounter = document.getElementById("dex-counter");
@@ -2164,6 +2665,7 @@
 
         if (dexCounter) dexCounter.textContent = `${unlockedCount} / ${totalCount}`;
         if (headerBadge) headerBadge.textContent = `${unlockedCount}/${totalCount}`;
+        updateCivilizationRank();
         if (!dexGrid) return;
 
         dexGrid.innerHTML = "";
@@ -2175,14 +2677,14 @@
             : "p-4 rounded-2xl border border-line bg-paperMuted/45 flex flex-col justify-between gap-3";
 
           const methodLabel = recipe.directByJuicer
-            ? "榨汁機鮮榨 · 即時解鎖"
+            ? "榨汁機鮮榨 · 即時重建"
             : `${recipe.methods.join("／")} · ${recipe.minMinutes}–${recipe.maxMinutes} 分鐘`;
           if (isUnlocked) {
             card.innerHTML = `
               <div>
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-herbSoft text-herb border border-herb/30">
-                    編號 ${String(index + 1).padStart(2, "0")} · 已解鎖
+                    古法飲食重建紀錄 #${String(index + 1).padStart(2, "0")}
                   </span>
                   <span class="text-xs font-medium text-inkSubtle">${methodLabel}</span>
                 </div>
@@ -2190,7 +2692,7 @@
                 <p class="text-xs text-inkSubtle leading-relaxed mb-3">${recipe.desc}</p>
               </div>
               <div class="pt-2.5 border-t border-line text-xs font-medium text-ink">
-                <span class="text-inkSubtle">配方材料：</span>${recipe.dexIngredients}
+                <span class="text-inkSubtle">復原配方：</span>${recipe.dexIngredients}
               </div>
             `;
           } else {
@@ -2198,17 +2700,17 @@
               <div>
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-paperMuted text-inkSubtle border border-line">
-                    編號 ${String(index + 1).padStart(2, "0")} · 未解鎖
+                    失傳食譜 #${String(index + 1).padStart(2, "0")} · 待重建
                   </span>
                   <span class="text-xs font-medium text-inkSubtle">${methodLabel}</span>
                 </div>
                 <h3 class="text-base font-bold text-inkSubtle mb-1">？？？</h3>
                 <p class="text-xs text-inkSubtle leading-relaxed mb-3">
-                  依循下方線索調配食材、選擇指定技法並掌握火候時間，即可解鎖此菜式。
+                  依循下方出土殘卷線索調配食材、選擇指定技法並掌握火候時間，即可重建此古法菜式。
                 </p>
               </div>
               <div class="pt-2.5 border-t border-line text-xs font-medium text-inkSubtle">
-                <span class="font-semibold text-ink">線索：</span>${recipe.dexIngredients}
+                <span class="font-semibold text-ink">殘卷線索：</span>${recipe.dexIngredients}
               </div>
             `;
           }
@@ -2290,9 +2792,15 @@
         state.notes.forEach((note, idx) => {
           const row = document.createElement("div");
           row.className = "py-3 flex items-start gap-3 text-xs sm:text-sm";
-          const isSuccess = note.startsWith("【實驗成功】") || note.startsWith("【榨汁機鮮榨】");
+          const isSuccess =
+            note.startsWith("【實驗成功】") ||
+            note.startsWith("【古法飲食重建】") ||
+            note.startsWith("【榨汁機鮮榨】");
           const isAchievement = note.startsWith("【成就達成】");
-          const isWorkshop = !note.startsWith("【實驗") && !isAchievement;
+          const isWorkshop =
+            !note.startsWith("【實驗") &&
+            !note.startsWith("【古法飲食重建】") &&
+            !isAchievement;
           const badgeClass = isAchievement
             ? "bg-amber-100 text-amber-950 border-amber-400"
             : isSuccess
@@ -2354,6 +2862,67 @@
       }
 
       function bindEvents() {
+        // Unified ingredient toggle handler preventing duplicate touch+click firing
+        let lastTouchedIngredient = "";
+        let lastTouchTimestamp = 0;
+
+        const handleIngredientContainerTap = (containerEl, event) => {
+          if (!containerEl) return;
+          const chip = event.target.closest("[data-ingredient]");
+          if (!chip || !containerEl.contains(chip)) return;
+          const ingredientName = chip.getAttribute("data-ingredient");
+          if (!ingredientName) return;
+
+          if (event.type === "touchend") {
+            lastTouchedIngredient = ingredientName;
+            lastTouchTimestamp = Date.now();
+            toggleIngredient(ingredientName);
+            return;
+          }
+
+          if (
+            event.type === "click" &&
+            lastTouchedIngredient === ingredientName &&
+            Date.now() - lastTouchTimestamp < 600
+          ) {
+            lastTouchedIngredient = "";
+            return;
+          }
+
+          toggleIngredient(ingredientName);
+        };
+
+        const rawListEl = document.getElementById("raw-ingredients-list");
+        if (rawListEl) {
+          rawListEl.addEventListener("touchend", (e) => handleIngredientContainerTap(rawListEl, e), {
+            passive: true
+          });
+          rawListEl.addEventListener("click", (e) => handleIngredientContainerTap(rawListEl, e));
+        }
+
+        const craftedListEl = document.getElementById("crafted-ingredients-list");
+        if (craftedListEl) {
+          craftedListEl.addEventListener(
+            "touchend",
+            (e) => handleIngredientContainerTap(craftedListEl, e),
+            { passive: true }
+          );
+          craftedListEl.addEventListener("click", (e) =>
+            handleIngredientContainerTap(craftedListEl, e)
+          );
+        }
+
+        // Collapsible Worldview Prologue toggle
+        const togglePrologueBtn = document.getElementById("toggle-prologue-btn");
+        const prologueBody = document.getElementById("prologue-body");
+        if (togglePrologueBtn && prologueBody) {
+          togglePrologueBtn.addEventListener("click", () => {
+            const isHidden = prologueBody.classList.toggle("hidden");
+            togglePrologueBtn.setAttribute("aria-expanded", isHidden ? "false" : "true");
+            togglePrologueBtn.textContent = isHidden ? "展開背景序章" : "收合背景序章";
+          });
+        }
+
         // Tab buttons
         document.querySelectorAll(".tab-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -2565,15 +3134,12 @@
 
       function initApp() {
         try {
+          state.selectedIngredients = [];
+          selectedIngredients = [];
           loadState();
-          renderRawIngredients();
-          renderCraftedIngredients();
-          renderSelectedTray();
           setCookingMethod(currentMethod);
           setCookingMinutes(currentMinutes);
-          renderDex();
-          renderAchievements();
-          renderNotes();
+          renderAll();
           bindEvents();
         } catch (err) {
           console.error("Food Lab Guide init error:", err);
