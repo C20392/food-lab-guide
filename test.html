@@ -1,1 +1,876 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>食物實驗圖鑑 Food Lab Guide</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --card: #fbf8f3;
+      --card-sub: #f2ebe0;
+      --border: #dfd4c2;
+      --text: #241f1a;
+      --muted: #6e6357;
+      --accent: #b84a27;
+      --accent-soft: #f3dfd7;
+      --ok: #2f6f4e;
+      --ok-soft: #dfeee5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", system-ui, sans-serif;
+      line-height: 1.5;
+    }
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 12px 36px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.25;
+    }
+    .title-wrap p {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    /* 頂部四分頁導覽列：修正手機直排擠壓，強制橫向單行 */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 12px;
+      position: sticky;
+      top: 6px;
+      z-index: 20;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .pill {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+    .sub-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    /* 分類橫向捲動列 */
+    .cat-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-chip.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+    .grid-items {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .item-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .item-btn small {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .item-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+    .workshop-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .action-btn {
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .action-btn:active, .primary-btn:active { transform: scale(0.98); }
+    .selected-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 36px;
+      padding: 8px;
+      background: var(--card-sub);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .tag {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tag button {
+      border: none;
+      background: none;
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .methods-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .method-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 9px;
+      padding: 7px 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .method-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .time-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .time-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    .primary-btn {
+      flex: 1;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ghost-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .result-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .result-banner.success {
+      background: var(--ok-soft);
+      border-color: #b7d7c5;
+      color: #1c4731;
+    }
+    .list-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .list-card.unlocked {
+      border-color: #b7d7c5;
+      background: #f7fbf8;
+    }
+    .list-card h3 {
+      margin: 0 0 3px;
+      font-size: 14px;
+    }
+    .list-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card-sub);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .list-card.unlocked .badge {
+      background: var(--ok);
+      color: #fff;
+    }
+    .log-item {
+      font-size: 12.5px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-time { font-size: 11px; color: var(--muted); margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">🧪</div>
+      <div class="title-wrap">
+        <h1>食物實驗圖鑑</h1>
+        <p>Food Lab Guide・地球古法飲食文明復興計畫</p>
+      </div>
+    </header>
 
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="lab">實驗室</button>
+      <button class="tab-btn" data-tab="dex">圖鑑 <span class="pill" id="dex-count">0/26</span></button>
+      <button class="tab-btn" data-tab="ach">成就 <span class="pill" id="ach-count">0/11</span></button>
+      <button class="tab-btn" data-tab="notes">筆記</button>
+    </nav>
+
+    <!-- 分頁 1：實驗室 -->
+    <section class="panel active" id="panel-lab">
+      <div class="card">
+        <div class="card-head">
+          <h2>1. 選擇原料與已加工食材</h2>
+          <span class="badge" id="save-status">已自動存檔</span>
+        </div>
+        <div class="cat-bar" id="cat-bar"></div>
+        <div class="grid-items" id="ingredient-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>2. 初級加工工坊</h2>
+        </div>
+        <p class="sub-note">先選取 1 項上方原料，再使用工坊分離、榨汁、製糖或揉製。</p>
+        <div class="workshop-row">
+          <button class="action-btn" data-work="split">🥚 分蛋工坊（分離蛋黃/蛋白）</button>
+          <button class="action-btn" data-work="juice">🧃 鮮榨果汁機（榨取汁液）</button>
+          <button class="action-btn" data-work="sugar">🍬 精煉製糖坊（提煉五種糖）</button>
+          <button class="action-btn" data-work="prep">🔪 備料與发酵台（切配/揉製）</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>3. 實驗爐灶烹調（最多 4 種材料）</h2>
+        </div>
+        <div class="selected-box" id="pot-list">
+          <span class="sub-note" style="margin:0;">點擊上方食材加入鍋中…</span>
+        </div>
+        <div class="methods-grid" id="method-grid"></div>
+        <div class="time-row">
+          <span>火候時間：<strong id="time-label">5 分鐘</strong></span>
+          <input type="range" id="time-slider" min="1" max="30" value="5" />
+        </div>
+        <div class="btn-row">
+          <button class="primary-btn" id="cook-btn">開始實驗烹調</button>
+          <button class="ghost-btn" id="clear-pot-btn">清空</button>
+        </div>
+        <div class="result-banner" id="result-banner">
+          當前膳食現況：全球配給站僅供應無味「營養塊」，請嘗試重現失傳古法料理！
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：圖鑑 -->
+    <section class="panel" id="panel-dex">
+      <div class="card">
+        <div class="card-head">
+          <h2>失傳地球美食與飲品圖鑑（26 款）</h2>
+          <span class="badge" id="dex-badge">0 / 26</span>
+        </div>
+        <div id="dex-list"></div>
+      </div>
+    </section>
+
+    <!-- 分頁 3：成就 -->
+    <section class="panel" id="panel-ach">
+      <div class="card">
+        <div class="card-head">
+          <h2>文明復興榮譽成就（11 項）</h2>
+          <span class="badge" id="ach-badge">0 / 11</span>
+        </div>
+        <div id="ach-list"></div>
+      </div>
+    </section>
+
+    <!-- 分頁 4：筆記 -->
+    <section class="panel" id="panel-notes">
+      <div class="card">
+        <div class="card-head">
+          <h2>計畫檔案・廚藝復興</h2>
+          <span class="badge" id="civ-level">Lv.0 味覺荒漠期</span>
+        </div>
+        <p class="sub-note" style="margin-bottom:0;">
+          自古法烹飪技藝失傳後，人類世代僅能依賴標準化的無味「營養塊」維生。成功重現任一道古法佳餚即可點亮味覺復興火種。進度已自動儲存於本機瀏覽器。
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>實驗操作筆記（保留最近 25 筆）</h2>
+          <button class="ghost-btn" id="reset-btn" style="padding:4px 10px;font-size:12px;">重設全部進度</button>
+        </div>
+        <div id="log-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "food_lab_guide_save_v1";
+
+    // 13 種天然原料 + 分類
+    const RAW_INGREDIENTS = [
+      { id: "cube", name: "標準營養塊", cat: "配給基礎" },
+      { id: "rice", name: "天然米", cat: "穀物豆類" },
+      { id: "flour", name: "小麥麵粉", cat: "穀物豆類" },
+      { id: "tapioca", name: "木薯粉", cat: "穀物豆類" },
+      { id: "tomato", name: "番茄", cat: "蔬菜類" },
+      { id: "cane", name: "甘蔗", cat: "蔬菜類" },
+      { id: "tea", name: "原始茶青", cat: "茶葉飲品" },
+      { id: "milk", name: "鮮牛乳", cat: "肉蛋乳品" },
+      { id: "egg", name: "雞蛋", cat: "肉蛋乳品" },
+      { id: "pork", name: "豬肉", cat: "肉蛋乳品" },
+      { id: "intestine", name: "豬大腸", cat: "肉蛋乳品" },
+      { id: "salt", name: "鹽", cat: "調味粉" },
+      { id: "soy", name: "釀造醬油", cat: "調味粉" }
+    ];
+
+    const PROCESSED_ITEMS = [
+      { id: "yolk", name: "蛋黃", cat: "加工材料" },
+      { id: "white", name: "蛋白", cat: "加工材料" },
+      { id: "cane_juice", name: "甘蔗汁", cat: "茶葉飲品" },
+      { id: "tomato_juice", name: "番茄汁", cat: "茶葉飲品" },
+      { id: "brown_sugar", name: "紅糖", cat: "調味粉" },
+      { id: "black_sugar", name: "黑糖", cat: "調味粉" },
+      { id: "white_sugar", name: "白糖", cat: "調味粉" },
+      { id: "granulated_sugar", name: "砂糖", cat: "調味粉" },
+      { id: "slab_sugar", name: "片糖", cat: "調味粉" },
+      { id: "boba", name: "珍珠", cat: "加工材料" },
+      { id: "pork_cut", name: "精切肉絲", cat: "加工材料" },
+      { id: "fermented_intestine", name: "醃漬九轉腸段", cat: "加工材料" }
+    ];
+
+    const CATEGORIES = ["全部", "蔬菜類", "調味粉", "穀物豆類", "肉蛋乳品", "茶葉飲品", "加工材料", "配給基礎"];
+    const METHODS = ["蒸煮", "快炒", "慢燉", "烘烤", "油炸", "沖泡", "發酵", "冷調"];
+
+    // 26 款食譜圖鑑
+    const RECIPES = [
+      { id: "r01", name: "營養塊濃湯", need: ["cube"], method: "蒸煮", minT: 1, maxT: 10, hint: "營養塊 + 蒸煮" },
+      { id: "r02", name: "晶瑩白米飯", need: ["rice"], method: "蒸煮", minT: 10, maxT: 25, hint: "天然米 + 蒸煮 15 分鐘" },
+      { id: "r03", name: "黃金蛋炒飯", need: ["rice", "egg", "salt"], method: "快炒", minT: 3, maxT: 12, hint: "天然米 + 雞蛋 + 鹽 + 快炒" },
+      { id: "r04", name: "鮮茄燴飯", need: ["rice", "tomato", "salt"], method: "慢燉", minT: 8, maxT: 20, hint: "天然米 + 番茄 + 鹽 + 慢燉" },
+      { id: "r05", name: "番茄炒蛋", need: ["tomato", "egg", "salt"], method: "快炒", minT: 3, maxT: 10, hint: "番茄 + 雞蛋 + 鹽 + 快炒" },
+      { id: "r06", name: "宮廷三不沾", need: ["yolk", "white_sugar", "flour"], method: "快炒", minT: 8, maxT: 18, hint: "蛋黃 + 白糖 + 小麥麵粉 + 快炒" },
+      { id: "r07", name: "雲朵蛋白霜餅", need: ["white", "granulated_sugar"], method: "烘烤", minT: 10, maxT: 25, hint: "蛋白 + 砂糖 + 烘烤" },
+      { id: "r08", name: "古法手工饅頭", need: ["flour", "white_sugar"], method: "蒸煮", minT: 10, maxT: 20, hint: "小麥麵粉 + 白糖 + 蒸煮" },
+      { id: "r09", name: "香酥炸油條", need: ["flour", "salt"], method: "油炸", minT: 3, maxT: 10, hint: "小麥麵粉 + 鹽 + 油炸" },
+      { id: "r10", name: "醬香肉絲炒麵", need: ["flour", "pork_cut", "soy"], method: "快炒", minT: 5, maxT: 15, hint: "小麥麵粉 + 精切肉絲 + 釀造醬油 + 快炒" },
+      { id: "r11", name: "紅燒肉", need: ["pork", "soy", "slab_sugar"], method: "慢燉", minT: 15, maxT: 30, hint: "豬肉 + 釀造醬油 + 片糖 + 慢燉" },
+      { id: "r12", name: "九轉大腸", need: ["fermented_intestine", "soy", "brown_sugar"], method: "慢燉", minT: 15, maxT: 30, hint: "醃漬九轉腸段 + 釀造醬油 + 紅糖 + 慢燉" },
+      { id: "r13", name: "脆皮炸豬排", need: ["pork", "flour", "egg"], method: "油炸", minT: 5, maxT: 15, hint: "豬肉 + 小麥麵粉 + 雞蛋 + 油炸" },
+      { id: "r14", name: "滑蛋牛肉風肉片", need: ["pork_cut", "egg", "salt"], method: "快炒", minT: 3, maxT: 10, hint: "精切肉絲 + 雞蛋 + 鹽 + 快炒" },
+      { id: "r15", name: "清香紅茶", need: ["tea"], method: "沖泡", minT: 2, maxT: 8, hint: "原始茶青 + 沖泡（約 4 分鐘）" },
+      { id: "r16", name: "炭焙烏龍茶", need: ["tea"], method: "沖泡", minT: 9, maxT: 18, hint: "原始茶青 + 沖泡（約 12 分鐘）" },
+      { id: "r17", name: "陳年普洱茶", need: ["tea"], method: "發酵", minT: 15, maxT: 30, hint: "原始茶青 + 發酵" },
+      { id: "r18", name: "黑糖珍珠鮮奶", need: ["boba", "black_sugar", "milk"], method: "冷調", minT: 1, maxT: 10, hint: "珍珠 + 黑糖 + 鮮牛乳 + 冷調" },
+      { id: "r19", name: "黑糖珍珠紅茶奶茶", need: ["boba", "black_sugar", "tea", "milk"], method: "冷調", minT: 1, maxT: 12, hint: "珍珠 + 黑糖 + 原始茶青 + 鮮牛乳 + 冷調" },
+      { id: "r20", name: "絲滑港式奶茶", need: ["tea", "milk", "white_sugar"], method: "沖泡", minT: 5, maxT: 15, hint: "原始茶青 + 鮮牛乳 + 白糖 + 沖泡" },
+      { id: "r21", name: "鮮榨甘蔗汁", need: ["cane_juice"], method: "冷調", minT: 1, maxT: 5, hint: "甘蔗汁 + 冷調" },
+      { id: "r22", name: "冰鎮番茄汁", need: ["tomato_juice", "salt"], method: "冷調", minT: 1, maxT: 5, hint: "番茄汁 + 鹽 + 冷調" },
+      { id: "r23", name: "古法紅糖薑母風甜湯", need: ["brown_sugar", "slab_sugar"], method: "慢燉", minT: 8, maxT: 20, hint: "紅糖 + 片糖 + 慢燉" },
+      { id: "r24", name: "焦糖布丁", need: ["egg", "milk", "granulated_sugar"], method: "烘烤", minT: 12, maxT: 25, hint: "雞蛋 + 鮮牛乳 + 砂糖 + 烘烤" },
+      { id: "r25", name: "雙皮燉奶", need: ["white", "milk", "white_sugar"], method: "蒸煮", minT: 8, maxT: 18, hint: "蛋白 + 鮮牛乳 + 白糖 + 蒸煮" },
+      { id: "r26", name: "古法醬油釀造精華", need: ["rice", "salt"], method: "發酵", minT: 15, maxT: 30, hint: "天然米 + 鹽 + 發酵" }
+    ];
+
+    // 全部 11 項成就（對應截圖 #1 至 #11）
+    const ACHIEVEMENTS = [
+      { id: 1, title: "味覺覺醒初學者", desc: "首次突破營養塊限制，成功烹調出第一道古法料理。" },
+      { id: 2, title: "家常煙火氣", desc: "解鎖任意 5 款地球失傳美食或飲品。" },
+      { id: 3, title: "茶道品茗大師", desc: "成功沖泡出「紅茶、烏龍茶或普洱茶」並調製任意兩款圖鑑茶飲。" },
+      { id: 4, title: "鮮榨果汁達人", desc: "使用榨汁機成功榨取「甘蔗汁」與「番茄汁」並即時解鎖飲品圖鑑。" },
+      { id: 5, title: "製糖精煉大師", desc: "完整提煉出「紅糖、黑糖、白糖、砂糖與片糖」全部五種糖品。" },
+      { id: 6, title: "分蛋巧手職人", desc: "於分蛋工坊成功將雞蛋分離為「蛋黃」與「蛋白」。" },
+      { id: 7, title: "三不沾傳奇廚神", desc: "成功炒製出宮廷名饌「宮廷三不沾」（不沾盤、不沾匙、不沾牙）。" },
+      { id: 8, title: "晶瑩米飯專家", desc: "將天然米烹熟為「飯」，並進一步製成「黃金蛋炒飯」或「鮮茄燴飯」。" },
+      { id: 9, title: "珍珠奶茶職人", desc: "親手揉製「珍珠」並成功調製出「黑糖珍珠鮮奶」或「黑糖珍珠紅茶奶茶」。" },
+      { id: 10, title: "滿漢全席宗師", desc: "解鎖圖鑑中全部二十六款精選菜式與飲品。" },
+      { id: 11, title: "魯菜九轉宗師", desc: "經肉類分切與釀造發酵後，成功烹製出經典名饌「九轉大腸」。" }
+    ];
+
+    const defaultState = {
+      unlockedRecipes: [],
+      unlockedAchievements: [],
+      unlockedProcessed: [],
+      notes: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          unlockedRecipes: Array.isArray(parsed.unlockedRecipes) ? parsed.unlockedRecipes : [],
+          unlockedAchievements: Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : [],
+          unlockedProcessed: Array.isArray(parsed.unlockedProcessed) ? parsed.unlockedProcessed : [],
+          notes: Array.isArray(parsed.notes) ? parsed.notes.slice(-25) : []
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        state.notes = state.notes.slice(-25);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const badge = document.getElementById("save-status");
+        if (badge) badge.textContent = "已自動存檔 ✓";
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let activeCat = "全部";
+    let selectedMethod = METHODS[0];
+    let pot = []; // 存 item id
+
+    function getAllAvailableItems() {
+      const unlockedProc = PROCESSED_ITEMS.filter(p => state.unlockedProcessed.includes(p.id));
+      return [...RAW_INGREDIENTS, ...unlockedProc];
+    }
+
+    function getItemName(id) {
+      const found = [...RAW_INGREDIENTS, ...PROCESSED_ITEMS].find(i => i.id === id);
+      return found ? found.name : id;
+    }
+
+    function addLog(text) {
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      state.notes.unshift({ time: timeStr, text });
+      if (state.notes.length > 25) state.notes.length = 25;
+    }
+
+    function checkAchievements() {
+      const r = new Set(state.unlockedRecipes);
+      const p = new Set(state.unlockedProcessed);
+      const newly = [];
+
+      const unlockAch = (id) => {
+        if (!state.unlockedAchievements.includes(id)) {
+          state.unlockedAchievements.push(id);
+          const meta = ACHIEVEMENTS.find(a => a.id === id);
+          if (meta) {
+            newly.push(meta.title);
+            addLog(`🏆 達成成就 #${id}「${meta.title}」`);
+          }
+        }
+      };
+
+      if (r.size >= 1) unlockAch(1);
+      if (r.size >= 5) unlockAch(2);
+      const teas = ["r15", "r16", "r17", "r19", "r20"].filter(id => r.has(id));
+      if ((r.has("r15") || r.has("r16") || r.has("r17")) && teas.length >= 2) unlockAch(3);
+      if (p.has("cane_juice") && p.has("tomato_juice") && (r.has("r21") || r.has("r22"))) unlockAch(4);
+      if (["brown_sugar", "black_sugar", "white_sugar", "granulated_sugar", "slab_sugar"].every(id => p.has(id))) unlockAch(5);
+      if (p.has("yolk") && p.has("white")) unlockAch(6);
+      if (r.has("r06")) unlockAch(7);
+      if (r.has("r02") && (r.has("r03") || r.has("r04"))) unlockAch(8);
+      if (p.has("boba") && (r.has("r18") || r.has("r19"))) unlockAch(9);
+      if (r.size >= 26) unlockAch(10);
+      if (p.has("pork_cut") && p.has("fermented_intestine") && r.has("r12")) unlockAch(11);
+
+      return newly;
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("cat-bar");
+      bar.innerHTML = CATEGORIES.map(cat =>
+        `<button class="cat-chip ${cat === activeCat ? "active" : ""}" data-cat="${cat}">${cat}</button>`
+      ).join("");
+    }
+
+    function renderIngredients() {
+      const grid = document.getElementById("ingredient-grid");
+      const all = getAllAvailableItems();
+      const filtered = activeCat === "全部" ? all : all.filter(item => item.cat === activeCat);
+      grid.innerHTML = filtered.map(item => {
+        const isSel = pot.includes(item.id);
+        return `<button class="item-btn ${isSel ? "selected" : ""}" data-id="${item.id}">
+          <span>${item.name}</span>
+          <small>${item.cat}</small>
+        </button>`;
+      }).join("");
+    }
+
+    function renderPot() {
+      const box = document.getElementById("pot-list");
+      if (pot.length === 0) {
+        box.innerHTML = `<span class="sub-note" style="margin:0;">點擊上方食材加入鍋中（最多 4 項）…</span>`;
+        return;
+      }
+      box.innerHTML = pot.map((id, idx) =>
+        `<span class="tag">${getItemName(id)} <button data-remove="${idx}">×</button></span>`
+      ).join("");
+    }
+
+    function renderMethods() {
+      const grid = document.getElementById("method-grid");
+      grid.innerHTML = METHODS.map(m =>
+        `<button class="method-btn ${m === selectedMethod ? "active" : ""}" data-method="${m}">${m}</button>`
+      ).join("");
+    }
+
+    function renderDexAndAch() {
+      const rCount = state.unlockedRecipes.length;
+      const aCount = state.unlockedAchievements.length;
+      document.getElementById("dex-count").textContent = `${rCount}/26`;
+      document.getElementById("ach-count").textContent = `${aCount}/11`;
+      document.getElementById("dex-badge").textContent = `${rCount} / 26`;
+      document.getElementById("ach-badge").textContent = `${aCount} / 11`;
+
+      const levelText = rCount === 0 ? "Lv.0 味覺荒漠期"
+        : rCount < 6 ? "Lv.1 炊煙初起"
+        : rCount < 15 ? "Lv.2 味覺復興者"
+        : rCount < 26 ? "Lv.3 古法傳承大師"
+        : "Lv.MAX 地球飲食文明完全復興";
+      document.getElementById("civ-level").textContent = levelText;
+
+      document.getElementById("dex-list").innerHTML = RECIPES.map((rec, i) => {
+        const ok = state.unlockedRecipes.includes(rec.id);
+        return `<div class="list-card ${ok ? "unlocked" : ""}">
+          <div>
+            <h3>#${String(i + 1).padStart(2, "0")} ${ok ? rec.name : "？？？"}</h3>
+            <p>${ok ? `配方：${rec.hint}` : `提示：${rec.hint}`}</p>
+          </div>
+          <span class="badge">${ok ? "已解鎖" : "未重現"}</span>
+        </div>`;
+      }).join("");
+
+      document.getElementById("ach-list").innerHTML = ACHIEVEMENTS.map(ach => {
+        const ok = state.unlockedAchievements.includes(ach.id);
+        return `<div class="list-card ${ok ? "unlocked" : ""}">
+          <div>
+            <h3>${ach.title}</h3>
+            <p>${ach.desc}</p>
+          </div>
+          <span class="badge">#${ach.id} ${ok ? "已達成" : "進行中"}</span>
+        </div>`;
+      }).join("");
+
+      const logBox = document.getElementById("log-list");
+      if (state.notes.length === 0) {
+        logBox.innerHTML = `<p class="sub-note" style="margin:0;">尚無任何實驗操作紀錄。請前往「實驗室」開始加工或烹調。</p>`;
+      } else {
+        logBox.innerHTML = state.notes.map(n =>
+          `<div class="log-item"><span class="log-time">[${n.time}]</span>${n.text}</div>`
+        ).join("");
+      }
+    }
+
+    function handleWorkshop(type) {
+      const banner = document.getElementById("result-banner");
+      const unlockProc = (ids, msg) => {
+        ids.forEach(id => {
+          if (!state.unlockedProcessed.includes(id)) state.unlockedProcessed.push(id);
+        });
+        addLog(`⚙️ ${msg}`);
+        const achs = checkAchievements();
+        saveState();
+        renderIngredients();
+        renderDexAndAch();
+        banner.className = "result-banner success";
+        banner.textContent = achs.length ? `${msg}（解鎖成就：${achs.join("、")}）` : msg;
+      };
+
+      if (type === "split") {
+        if (!pot.includes("egg")) {
+          banner.className = "result-banner";
+          banner.textContent = "請先在上方選取「雞蛋」，再使用分蛋工坊！";
+          return;
+        }
+        unlockProc(["yolk", "white"], "分蛋成功！已解鎖加工材料「蛋黃」與「蛋白」。");
+      } else if (type === "juice") {
+        if (pot.includes("cane")) {
+          unlockProc(["cane_juice"], "鮮榨成功！已榨出「甘蔗汁」。");
+        } else if (pot.includes("tomato")) {
+          unlockProc(["tomato_juice"], "鮮榨成功！已榨出「番茄汁」。");
+        } else {
+          banner.className = "result-banner";
+          banner.textContent = "請先選取「甘蔗」或「番茄」，再使用鮮榨果汁機！";
+        }
+      } else if (type === "sugar") {
+        if (!pot.includes("cane") && !pot.includes("cane_juice")) {
+          banner.className = "result-banner";
+          banner.textContent = "請先選取「甘蔗」或「甘蔗汁」，才能提煉糖品！";
+          return;
+        }
+        const sugars = ["brown_sugar", "black_sugar", "white_sugar", "granulated_sugar", "slab_sugar"];
+        const next = sugars.find(s => !state.unlockedProcessed.includes(s));
+        if (next) {
+          unlockProc([next], `精煉成功！提煉出「${getItemName(next)}」。`);
+        } else {
+          banner.className = "result-banner success";
+          banner.textContent = "五種糖品已全部提煉齊全！";
+        }
+      } else if (type === "prep") {
+        if (pot.includes("tapioca")) {
+          unlockProc(["boba"], "揉製完成！已解鎖「珍珠」。");
+        } else if (pot.includes("pork")) {
+          unlockProc(["pork_cut"], "刀工分切完成！已解鎖「精切肉絲」。");
+        } else if (pot.includes("intestine")) {
+          unlockProc(["fermented_intestine"], "清洗醃漬發酵完成！已解鎖「醃漬九轉腸段」。");
+        } else {
+          banner.className = "result-banner";
+          banner.textContent = "請先選取「木薯粉」、「豬肉」或「豬大腸」進行備料與發酵！";
+        }
+      }
+    }
+
+    function handleCook() {
+      const banner = document.getElementById("result-banner");
+      if (pot.length === 0) {
+        banner.className = "result-banner";
+        banner.textContent = "鍋中還是空的，請先點選食材加入實驗爐灶！";
+        return;
+      }
+      const time = Number(document.getElementById("time-slider").value);
+      const sortedPot = [...pot].sort();
+
+      const match = RECIPES.find(rec => {
+        if (rec.method !== selectedMethod) return false;
+        if (time < rec.minT || time > rec.maxT) return false;
+        const sortedNeed = [...rec.need].sort();
+        return sortedNeed.length === sortedPot.length && sortedNeed.every((v, i) => v === sortedPot[i]);
+      });
+
+      const usedNames = pot.map(getItemName).join(" + ");
+
+      if (match) {
+        const isNew = !state.unlockedRecipes.includes(match.id);
+        if (isNew) state.unlockedRecipes.push(match.id);
+        addLog(`🍳 [${selectedMethod} ${time}分] ${usedNames} → 成功重現「${match.name}」${isNew ? "（新圖鑑！）" : ""}`);
+        const achs = checkAchievements();
+        saveState();
+        renderDexAndAch();
+        banner.className = "result-banner success";
+        banner.textContent = `實驗成功！重現古法佳餚「${match.name}」${isNew ? "（已收錄至圖鑑）" : ""}${achs.length ? `｜解鎖成就：${achs.join("、")}` : ""}`;
+      } else {
+        addLog(`💨 [${selectedMethod} ${time}分] ${usedNames} → 實驗未果，僅產出普通熟食`);
+        saveState();
+        renderDexAndAch();
+        banner.className = "result-banner";
+        banner.textContent = `以「${selectedMethod}（${time} 分鐘）」烹調【${usedNames}】未能重現古法食譜，試試調整火候或食材配搭！`;
+      }
+    }
+
+    // 事件綁定
+    document.querySelector(".tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+    });
+
+    document.getElementById("cat-bar").addEventListener("click", (e) => {
+      const chip = e.target.closest(".cat-chip");
+      if (!chip) return;
+      activeCat = chip.dataset.cat;
+      renderCategories();
+      renderIngredients();
+    });
+
+    document.getElementById("ingredient-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".item-btn");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const idx = pot.indexOf(id);
+      if (idx >= 0) {
+        pot.splice(idx, 1);
+      } else if (pot.length < 4) {
+        pot.push(id);
+      }
+      renderIngredients();
+      renderPot();
+    });
+
+    document.getElementById("pot-list").addEventListener("click", (e) => {
+      const rm = e.target.dataset.remove;
+      if (rm === undefined) return;
+      pot.splice(Number(rm), 1);
+      renderIngredients();
+      renderPot();
+    });
+
+    document.getElementById("method-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".method-btn");
+      if (!btn) return;
+      selectedMethod = btn.dataset.method;
+      renderMethods();
+    });
+
+    document.getElementById("time-slider").addEventListener("input", (e) => {
+      document.getElementById("time-label").textContent = `${e.target.value} 分鐘`;
+    });
+
+    document.querySelectorAll("[data-work]").forEach(btn => {
+      btn.addEventListener("click", () => handleWorkshop(btn.dataset.work));
+    });
+
+    document.getElementById("cook-btn").addEventListener("click", handleCook);
+
+    document.getElementById("clear-pot-btn").addEventListener("click", () => {
+      pot = [];
+      renderIngredients();
+      renderPot();
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      if (!confirm("確定要重設全部圖鑑、成就與自動存檔進度嗎？")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      pot = [];
+      renderIngredients();
+      renderPot();
+      renderDexAndAch();
+      document.getElementById("result-banner").className = "result-banner";
+      document.getElementById("result-banner").textContent = "進度已重設，重新開始文明復興實驗吧！";
+    });
+
+    // 初始化渲染
+    renderCategories();
+    renderIngredients();
+    renderPot();
+    renderMethods();
+    renderDexAndAch();
+  </script>
+</body>
+</html>
