@@ -127,9 +127,9 @@
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <!-- 即時自動存檔狀態徽章 -->
-          <div id="autoSaveBadge" title="所有進度皆會即時自動儲存" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-sageBg text-sageText border border-sageBorder transition-all">
+          <div id="autoSaveBadge" title="所有進度皆會即時自動同步至雲端與本機" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-sageBg text-sageText border border-sageBorder transition-all">
             <span id="autoSaveSticker"></span>
-            <span id="autoSaveText">已自動存檔</span>
+            <span id="autoSaveText">☁️ 雲端連線中...</span>
           </div>
           <div id="headerDietChip" class="hidden md:flex items-center px-3 py-1 rounded-full text-xs font-bold bg-cardWarm text-terracottaDark border border-sandBorder shrink-0">
             Lv.0 味覺荒漠期
@@ -607,7 +607,7 @@
             </button>
           </div>
           <p class="text-xs text-inkSecondary">
-            系統平時已自動存檔於本機；若需換裝置或手動備份，可點擊「匯出存檔碼」複製字串，或貼上存檔碼後按「套用還原」。
+            系統平時已自動同步至雲端與本機；若需換裝置或手動備份，可點擊「匯出存檔碼」複製字串，或貼上存檔碼後按「套用還原」。
           </p>
           <textarea id="saveCodeTextarea" rows="3" placeholder="在此貼上先前備份的存檔碼，或按下方按鈕產生目前進度存檔碼..." class="w-full p-2.5 rounded-xl border border-sandBorder bg-cardPaper text-xs font-mono text-inkPrimary focus:outline-none focus:border-terracotta"></textarea>
           <div class="flex flex-wrap items-center gap-2">
@@ -666,7 +666,7 @@
           </span>
         </div>
         <p class="text-xs sm:text-sm text-inkSecondary mb-3">
-          記錄您推演出的火候時間、食材配比與殘卷推測。內容會即時自動儲存於瀏覽器本機，亦可快速插入目前已選食材或解鎖菜式。
+          記錄您推演出的火候時間、食材配比與殘卷推測。內容會即時自動同步至雲端與本機，亦可快速插入目前已選食材或解鎖菜式。
         </p>
 
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -703,7 +703,11 @@
     </div>
   </main>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     (function () {
       'use strict';
 
@@ -713,11 +717,24 @@
       var memoryFallbackStorage = {};
       var savePulseTimer = null;
       var notesDebounceTimer = null;
+      var cloudDebounceTimer = null;
+
+      // ==================== 雲端即時存檔狀態與連線控制 ====================
+      var cloudSync = {
+        db: null,
+        userId: null,
+        appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id',
+        ready: false,
+        statusMode: 'connecting', // 'connecting' | 'synced' | 'syncing' | 'offline'
+        unsubscribe: null,
+        isApplyingRemote: false,
+      };
 
       // ==================== 自創 Emoji 向量貼紙庫 ====================
       var STICKER_SVG = {
         flask: '<svg viewBox="0 0 36 36" fill="none"><rect x="13" y="4" width="10" height="4" rx="2" fill="#fcfaf5"/><path d="M15 8V14.2L7.5 26.5C6.4 28.3 7.7 30.5 9.8 30.5H26.2C28.3 30.5 29.6 28.3 28.5 26.5L21 14.2V8H15Z" fill="#fcfaf5"/><path d="M11.2 22.5H24.8L27.1 26.4C27.8 27.6 27 29 25.6 29H10.4C9 29 8.2 27.6 8.9 26.4L11.2 22.5Z" fill="#f6b26b"/><circle cx="15" cy="25.5" r="1.4" fill="#c85a32"/><circle cx="20.5" cy="24.2" r="1.1" fill="#c85a32"/><circle cx="13.5" cy="18.5" r="1.2" fill="#ffffff"/><circle cx="22.2" cy="19.5" r="1.3" fill="#ffffff"/></svg>',
         save_disk: '<svg viewBox="0 0 36 36" fill="none"><rect x="6" y="6" width="24" height="24" rx="6" fill="#2e7d5b" stroke="#1b4d37" stroke-width="2"/><rect x="11" y="6" width="14" height="8" rx="2" fill="#fcfaf5"/><rect x="11" y="18" width="14" height="10" rx="2.5" fill="#d8f3dc"/><path d="M14.5 23L17 25.5L22 20.5" stroke="#1e6346" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        cloud_sync: '<svg viewBox="0 0 36 36" fill="none"><path d="M11 26H25.5C28.5 26 31 23.5 31 20.5C31 17.7 28.9 15.4 26.2 15.1C25.2 10.5 21.1 7 16.2 7C10.8 7 6.4 11.2 6.1 16.5C4.3 17.5 3 19.4 3 21.6C3 24.1 5 26 7.5 26H11Z" fill="#e7f3ec" stroke="#1e6346" stroke-width="2.2" stroke-linejoin="round"/><path d="M14.5 19.5L17.2 22.2L22.5 16.8" stroke="#1e6346" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         stove_idle: '<svg viewBox="0 0 36 36" fill="none"><rect x="6" y="13" width="24" height="17" rx="6" fill="#e8d8c3" stroke="#665749" stroke-width="2.2"/><circle cx="13.5" cy="21" r="1.8" fill="#2c221b"/><circle cx="22.5" cy="21" r="1.8" fill="#2c221b"/><path d="M15.5 25.2C16.8 26.2 19.2 26.2 20.5 25.2" stroke="#2c221b" stroke-width="2" stroke-linecap="round"/><path d="M12 9.5C10.8 7.8 12.6 6 11.4 4.2" stroke="#8a7968" stroke-width="2" stroke-linecap="round"/><path d="M24 9.5C22.8 7.8 24.6 6 23.4 4.2" stroke="#8a7968" stroke-width="2" stroke-linecap="round"/></svg>',
         stove_ok: '<svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="13" fill="#43a076" stroke="#1e6346" stroke-width="2.2"/><path d="M11.5 16.5C12.5 14.8 14.5 14.8 15.5 16.5" stroke="#fcfaf5" stroke-width="2.2" stroke-linecap="round"/><path d="M20.5 16.5C21.5 14.8 23.5 14.8 24.5 16.5" stroke="#fcfaf5" stroke-width="2.2" stroke-linecap="round"/><path d="M13 21.2C14.8 24.2 21.2 24.2 23 21.2" stroke="#fcfaf5" stroke-width="2.3" stroke-linecap="round"/></svg>',
         stove_warn: '<svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="13" fill="#f4a236" stroke="#8a4b14" stroke-width="2.2"/><circle cx="13.5" cy="16" r="2" fill="#4a2b0a"/><circle cx="22.5" cy="16" r="2" fill="#4a2b0a"/><path d="M13.5 23.2C15.5 21.2 20.5 21.2 22.5 23.2" stroke="#4a2b0a" stroke-width="2.2" stroke-linecap="round"/><path d="M27.5 9.5C29.5 12 29.2 14.5 27.5 15.5C25.8 14.5 25.5 12 27.5 9.5Z" fill="#6ec6ff" stroke="#2b6cb0" stroke-width="1.5"/></svg>',
@@ -917,10 +934,12 @@
           method: '常溫',
           minutes: 5,
           unlockedRecipes: [],
+          unlockedTimes: {},
           unlockedAchievements: [],
           codexFilter: 'all',
           notes: '',
           lastSavedAt: null,
+          updatedAt: 0,
           stoveStatus: {
             title: '爐灶待機中（目前僅有標準營養塊配給）',
             desc: '請點選上方出土農畜樣本或已製成材料、選擇古法烹調技法並設定一至三十分鐘，再按下「開始烹調實驗」嘗試重現地球佳餚。',
@@ -960,28 +979,43 @@
         var textEl = document.getElementById('autoSaveText');
         if (!badgeEl || !textEl) return;
 
-        var clockStr = formatSavedClock(state.lastSavedAt);
-        if (isFlashing) {
-          textEl.textContent = '儲存中...';
-          badgeEl.classList.add('ring-2', 'ring-sageBorder');
+        var clockStr = formatSavedClock(state.lastSavedAt || state.updatedAt);
+        var mode = cloudSync.statusMode;
+
+        if (isFlashing || mode === 'syncing') {
+          textEl.textContent = cloudSync.ready ? '☁️ 雲端同步中...' : '💾 儲存中...';
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-[#fff4e2] text-[#8a4b14] border border-[#ecc68d] ring-2 ring-[#ecc68d]/60 transition-all';
+        } else if (mode === 'connecting') {
+          textEl.textContent = '☁️ 雲端連線中...';
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-cardWarm text-inkSecondary border border-sandBorder transition-all';
+        } else if (cloudSync.ready && mode === 'synced') {
+          textEl.textContent = clockStr ? ('☁️ 雲端已同步 · ' + clockStr) : '☁️ 雲端已同步';
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-sageBg text-sageText border border-sageBorder transition-all';
         } else {
-          textEl.textContent = clockStr ? ('已自動存檔 · ' + clockStr) : '已自動存檔';
-          badgeEl.classList.remove('ring-2', 'ring-sageBorder');
+          textEl.textContent = clockStr ? ('💾 本機已暫存 · ' + clockStr) : '💾 本機已暫存';
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-cardWarm text-terracottaDark border border-[#e7c4b0] transition-all';
         }
 
         var notesSync = document.getElementById('notesSyncStatus');
         if (notesSync) {
-          notesSync.textContent = clockStr ? ('已自動存檔 (' + clockStr + ')') : '已自動儲存至本機';
+          if (cloudSync.ready) {
+            notesSync.textContent = clockStr ? ('☁️ 雲端已同步 (' + clockStr + ')') : '☁️ 已自動同步至雲端與本機';
+          } else {
+            notesSync.textContent = clockStr ? ('💾 本機已暫存 (' + clockStr + ')') : '💾 已自動暫存至本機';
+          }
         }
       }
 
       function buildSerializablePayload() {
+        var nowTs = state.updatedAt || state.lastSavedAt || Date.now();
         return {
-          version: 1,
+          version: 2,
           activeTab: state.activeTab,
           loreOpen: state.loreOpen,
+          introCollapsed: !state.loreOpen,
           prologueCollapsed: !state.loreOpen,
           selected: state.selected.slice(),
+          tray: state.selected.slice(),
           selectedTray: state.selected.slice(),
           processed: state.processed.slice(),
           unlockedProcessed: state.processed.slice(),
@@ -989,12 +1023,19 @@
           cookingMethod: state.method,
           minutes: state.minutes,
           cookingMinutes: state.minutes,
+          unlocked: state.unlockedRecipes.slice(),
           unlockedRecipes: state.unlockedRecipes.slice(),
+          unlockedTimes: Object.assign({}, state.unlockedTimes),
           unlockedAchievements: state.unlockedAchievements.slice(),
           codexFilter: state.codexFilter,
           notes: state.notes,
-          lastSavedAt: state.lastSavedAt,
-          stoveStatus: state.stoveStatus,
+          lastSavedAt: nowTs,
+          updatedAt: nowTs,
+          stoveStatus: {
+            title: state.stoveStatus.title,
+            desc: state.stoveStatus.desc,
+            tone: state.stoveStatus.tone,
+          },
           flags: Object.assign({}, state.flags),
         };
       }
@@ -1003,13 +1044,31 @@
         var def = createInitialState();
         if (!parsed || typeof parsed !== 'object') return false;
 
-        var rawSelected = Array.isArray(parsed.selected) ? parsed.selected : parsed.selectedTray;
+        var rawSelected = Array.isArray(parsed.tray)
+          ? parsed.tray
+          : (Array.isArray(parsed.selected) ? parsed.selected : parsed.selectedTray);
         var rawProcessed = Array.isArray(parsed.processed) ? parsed.processed : parsed.unlockedProcessed;
-        var rawMethod = parsed.method || parsed.cookingMethod;
-        var rawMinutes = typeof parsed.minutes === 'number' ? parsed.minutes : parsed.cookingMinutes;
+        var rawMethod = parsed.cookingMethod || parsed.method;
+        var rawMinutes = typeof parsed.cookingMinutes === 'number' ? parsed.cookingMinutes : parsed.minutes;
+        var rawUnlocked = Array.isArray(parsed.unlocked) ? parsed.unlocked : parsed.unlockedRecipes;
         var rawLoreOpen = typeof parsed.loreOpen === 'boolean'
           ? parsed.loreOpen
-          : (typeof parsed.prologueCollapsed === 'boolean' ? !parsed.prologueCollapsed : true);
+          : (typeof parsed.introCollapsed === 'boolean'
+            ? !parsed.introCollapsed
+            : (typeof parsed.prologueCollapsed === 'boolean' ? !parsed.prologueCollapsed : true));
+
+        var parsedTimes = {};
+        if (parsed.unlockedTimes && typeof parsed.unlockedTimes === 'object') {
+          Object.keys(parsed.unlockedTimes).forEach(function (k) {
+            if (typeof parsed.unlockedTimes[k] === 'number') {
+              parsedTimes[k] = parsed.unlockedTimes[k];
+            }
+          });
+        }
+
+        var savedStamp = typeof parsed.updatedAt === 'number'
+          ? parsed.updatedAt
+          : (typeof parsed.lastSavedAt === 'number' ? parsed.lastSavedAt : 0);
 
         state = {
           activeTab: ['lab', 'codex', 'achievements', 'notes'].indexOf(parsed.activeTab) >= 0 ? parsed.activeTab : 'lab',
@@ -1018,11 +1077,13 @@
           processed: Array.isArray(rawProcessed) ? rawProcessed.filter(function (x) { return typeof x === 'string'; }) : [],
           method: COOKING_METHODS.indexOf(rawMethod) >= 0 ? rawMethod : '常溫',
           minutes: typeof rawMinutes === 'number' && rawMinutes >= 1 && rawMinutes <= 30 ? Math.round(rawMinutes) : 5,
-          unlockedRecipes: Array.isArray(parsed.unlockedRecipes) ? parsed.unlockedRecipes.filter(function (x) { return typeof x === 'string'; }) : [],
+          unlockedRecipes: Array.isArray(rawUnlocked) ? rawUnlocked.filter(function (x) { return typeof x === 'string'; }) : [],
+          unlockedTimes: parsedTimes,
           unlockedAchievements: Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements.filter(function (x) { return typeof x === 'number'; }) : [],
           codexFilter: ['all', 'unlocked', 'locked'].indexOf(parsed.codexFilter) >= 0 ? parsed.codexFilter : 'all',
           notes: typeof parsed.notes === 'string' ? parsed.notes : '',
-          lastSavedAt: typeof parsed.lastSavedAt === 'number' ? parsed.lastSavedAt : null,
+          lastSavedAt: savedStamp || null,
+          updatedAt: savedStamp,
           stoveStatus: parsed.stoveStatus && typeof parsed.stoveStatus === 'object' ? {
             title: String(parsed.stoveStatus.title || def.stoveStatus.title),
             desc: String(parsed.stoveStatus.desc || def.stoveStatus.desc),
@@ -1033,28 +1094,86 @@
         return true;
       }
 
-      function saveGameState(silent) {
-        state.lastSavedAt = Date.now();
-        var serialized = JSON.stringify(buildSerializablePayload());
+      function getCloudSaveDocRef() {
+        if (!cloudSync.db || !cloudSync.userId) return null;
+        return doc(cloudSync.db, 'artifacts', cloudSync.appId, 'users', cloudSync.userId, 'labSaves', 'mainProfile');
+      }
+
+      function writeLocalCache(payload) {
+        var serialized = JSON.stringify(payload);
         memoryFallbackStorage[STORAGE_KEY] = serialized;
         try {
           localStorage.setItem(STORAGE_KEY, serialized);
         } catch (err) {
-          // 若處於私密瀏覽或受限沙盒環境，仍保留 memoryFallbackStorage
+          // 沙盒環境備援
         }
+      }
 
-        if (!silent) {
-          updateAutoSaveUI(true);
-          if (savePulseTimer) clearTimeout(savePulseTimer);
-          savePulseTimer = setTimeout(function () {
-            updateAutoSaveUI(false);
-          }, 420);
-        } else {
+      async function pushStateToCloud(immediate) {
+        if (!cloudSync.ready || !cloudSync.db || !cloudSync.userId) {
+          cloudSync.statusMode = 'offline';
+          updateAutoSaveUI(false);
+          return;
+        }
+        var ref = getCloudSaveDocRef();
+        if (!ref) return;
+
+        cloudSync.statusMode = 'syncing';
+        updateAutoSaveUI(true);
+
+        try {
+          var payload = buildSerializablePayload();
+          await setDoc(ref, payload, { merge: true });
+          cloudSync.statusMode = 'synced';
+          updateAutoSaveUI(false);
+        } catch (err) {
+          cloudSync.statusMode = 'offline';
           updateAutoSaveUI(false);
         }
       }
 
-      function loadGameState() {
+      function scheduleCloudSync(immediate) {
+        if (cloudDebounceTimer) {
+          clearTimeout(cloudDebounceTimer);
+          cloudDebounceTimer = null;
+        }
+        if (!cloudSync.ready) {
+          cloudSync.statusMode = 'offline';
+          updateAutoSaveUI(false);
+          return;
+        }
+        cloudSync.statusMode = 'syncing';
+        updateAutoSaveUI(true);
+
+        if (immediate) {
+          pushStateToCloud(true);
+        } else {
+          cloudDebounceTimer = setTimeout(function () {
+            pushStateToCloud(false);
+          }, 500);
+        }
+      }
+
+      function saveGameState(silent, immediateCloud) {
+        if (cloudSync.isApplyingRemote) return;
+        var now = Date.now();
+        state.lastSavedAt = now;
+        state.updatedAt = now;
+
+        var payload = buildSerializablePayload();
+        writeLocalCache(payload);
+        scheduleCloudSync(Boolean(immediateCloud));
+
+        if (!silent && !cloudSync.ready) {
+          updateAutoSaveUI(true);
+          if (savePulseTimer) clearTimeout(savePulseTimer);
+          savePulseTimer = setTimeout(function () {
+            updateAutoSaveUI(false);
+          }, 380);
+        }
+      }
+
+      function loadLocalGameState() {
         var restored = false;
         try {
           var raw = localStorage.getItem(STORAGE_KEY);
@@ -1081,8 +1200,130 @@
         return restored;
       }
 
-      function persistState() {
-        saveGameState(false);
+      function mergeCloudAndLocalData(cloudData) {
+        var localHasData = hasMeaningfulProgress();
+        var cloudHasData = cloudData && typeof cloudData === 'object' && (
+          (Array.isArray(cloudData.unlocked) && cloudData.unlocked.length > 0) ||
+          (Array.isArray(cloudData.unlockedRecipes) && cloudData.unlockedRecipes.length > 0) ||
+          (Array.isArray(cloudData.processed) && cloudData.processed.length > 0) ||
+          (Array.isArray(cloudData.tray) && cloudData.tray.length > 0) ||
+          (Array.isArray(cloudData.selected) && cloudData.selected.length > 0) ||
+          (typeof cloudData.notes === 'string' && cloudData.notes.trim().length > 0)
+        );
+
+        if (!cloudHasData && localHasData) {
+          // 雲端尚無資料但本機已有進度，立即上傳至雲端保存
+          saveGameState(true, true);
+          return false;
+        }
+
+        if (cloudHasData) {
+          var cloudUpdated = typeof cloudData.updatedAt === 'number' ? cloudData.updatedAt : (cloudData.lastSavedAt || 0);
+          var localUpdated = state.updatedAt || state.lastSavedAt || 0;
+
+          if (!localHasData || cloudUpdated >= localUpdated) {
+            cloudSync.isApplyingRemote = true;
+            try {
+              hydrateStateFromObject(cloudData);
+              writeLocalCache(buildSerializablePayload());
+              evaluateAchievements();
+              renderAllSections();
+            } finally {
+              cloudSync.isApplyingRemote = false;
+            }
+            return true;
+          } else {
+            // 本機比雲端更新，同步回寫至雲端
+            saveGameState(true, true);
+          }
+        }
+        return false;
+      }
+
+      async function initFirebaseCloudSync() {
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+            cloudSync.ready = false;
+            cloudSync.statusMode = 'offline';
+            updateAutoSaveUI(false);
+            return;
+          }
+
+          var firebaseConfig = JSON.parse(__firebase_config);
+          var app = initializeApp(firebaseConfig);
+          var auth = getAuth(app);
+          var db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          var currentUser = auth.currentUser;
+          if (!currentUser) {
+            cloudSync.ready = false;
+            cloudSync.statusMode = 'offline';
+            updateAutoSaveUI(false);
+            return;
+          }
+
+          cloudSync.db = db;
+          cloudSync.userId = currentUser.uid;
+          cloudSync.ready = true;
+          cloudSync.statusMode = 'synced';
+
+          var saveRef = getCloudSaveDocRef();
+          if (saveRef) {
+            var snap = await getDoc(saveRef);
+            if (snap.exists()) {
+              var loadedFromCloud = mergeCloudAndLocalData(snap.data());
+              if (loadedFromCloud && hasMeaningfulProgress()) {
+                showToast('☁️ 已從雲端載入實驗進度（圖鑑 ' + state.unlockedRecipes.length + '/26）', 'success');
+              }
+            } else if (hasMeaningfulProgress()) {
+              await pushStateToCloud(true);
+            }
+
+            // 監聽雲端即時更新，確保多視窗或重開時永遠保持最新狀態
+            cloudSync.unsubscribe = onSnapshot(
+              saveRef,
+              function (docSnap) {
+                if (!docSnap.exists()) return;
+                var remote = docSnap.data();
+                var remoteTs = typeof remote.updatedAt === 'number' ? remote.updatedAt : (remote.lastSavedAt || 0);
+                var localTs = state.updatedAt || state.lastSavedAt || 0;
+                if (remoteTs > localTs + 200) {
+                  cloudSync.isApplyingRemote = true;
+                  try {
+                    hydrateStateFromObject(remote);
+                    writeLocalCache(buildSerializablePayload());
+                    evaluateAchievements();
+                    renderAllSections();
+                  } finally {
+                    cloudSync.isApplyingRemote = false;
+                  }
+                }
+                cloudSync.statusMode = 'synced';
+                updateAutoSaveUI(false);
+              },
+              function () {
+                cloudSync.statusMode = 'offline';
+                updateAutoSaveUI(false);
+              }
+            );
+          }
+
+          updateAutoSaveUI(false);
+        } catch (err) {
+          cloudSync.ready = false;
+          cloudSync.statusMode = 'offline';
+          updateAutoSaveUI(false);
+        }
+      }
+
+      function persistState(immediateCloud) {
+        saveGameState(false, Boolean(immediateCloud));
       }
 
       function hasMeaningfulProgress() {
@@ -1170,11 +1411,11 @@
             showToast('存檔碼格式不正確，無法還原', 'warn');
             return;
           }
-          saveGameState(false);
+          saveGameState(false, true);
           evaluateAchievements();
           renderAllSections();
           toggleSaveTransferDrawer(false);
-          showToast('已成功匯入並還原實驗室進度！', 'success');
+          showToast('已成功匯入並同步至雲端與本機！', 'success');
         } catch (err) {
           showToast('存檔碼解析失敗，請確認字串是否完整', 'warn');
         }
@@ -1334,7 +1575,7 @@
         if (state.processed.indexOf(itemName) < 0) {
           state.processed.push(itemName);
         }
-        persistState();
+        persistState(true);
         renderIngredientsAndShelf();
         evaluateAchievements();
         renderHeaderAndLore();
@@ -1559,7 +1800,7 @@
         state.flags.didExperiment = true;
         if (state.processed.indexOf('蛋黃') < 0) state.processed.push('蛋黃');
         if (state.processed.indexOf('蛋白') < 0) state.processed.push('蛋白');
-        persistState();
+        persistState(true);
         renderIngredientsAndShelf();
         evaluateAchievements();
         renderHeaderAndLore();
@@ -1860,7 +2101,8 @@
       function unlockRecipe(recipeId) {
         if (state.unlockedRecipes.indexOf(recipeId) < 0) {
           state.unlockedRecipes.push(recipeId);
-          persistState();
+          state.unlockedTimes[recipeId] = Date.now();
+          persistState(true);
           return true;
         }
         return false;
@@ -1992,7 +2234,7 @@
         }
 
         if (newly.length > 0) {
-          persistState();
+          persistState(true);
           newly.forEach(function (id) {
             var found = ACHIEVEMENTS.find(function (a) { return a.id === id; });
             if (found) {
@@ -2080,10 +2322,10 @@
         state = createInitialState();
         state.notes = preservedNotes;
         state.activeTab = 'codex';
-        persistState();
+        persistState(true);
         toggleResetConfirmBar(false);
         renderAllSections();
-        showToast('已重設全部進度，回到 Lv.0 味覺荒漠期', 'info');
+        showToast('已重設全部進度並同步至雲端，回到 Lv.0 味覺荒漠期', 'info');
       }
 
       // ==================== 靜態自創 Emoji 注入與事件委派 ====================
@@ -2095,7 +2337,7 @@
 
         var saveStickerEl = document.getElementById('autoSaveSticker');
         if (saveStickerEl) {
-          saveStickerEl.innerHTML = renderCustomEmojiSticker('save_disk', { size: 'xs', borderless: true });
+          saveStickerEl.innerHTML = renderCustomEmojiSticker('cloud_sync', { size: 'xs', borderless: true });
         }
 
         document.querySelectorAll('[data-ws-sticker]').forEach(function (el) {
@@ -2192,16 +2434,16 @@
           });
         }
 
-        // 離開或隱藏頁面時立即強制自動存檔，防止任何進度遺失
+        // 離開或隱藏頁面時立即強制自動存檔（本機 + 雲端），防止任何進度遺失
         window.addEventListener('pagehide', function () {
-          saveGameState(true);
+          saveGameState(true, true);
         });
         window.addEventListener('beforeunload', function () {
-          saveGameState(true);
+          saveGameState(true, true);
         });
         document.addEventListener('visibilitychange', function () {
           if (document.visibilityState === 'hidden') {
-            saveGameState(true);
+            saveGameState(true, true);
           }
         });
 
@@ -2309,13 +2551,14 @@
 
       document.addEventListener('DOMContentLoaded', function () {
         try {
-          var wasRestored = loadGameState();
+          var wasRestored = loadLocalGameState();
           bindAllEvents();
           evaluateAchievements();
           renderAllSections();
           if (wasRestored && hasMeaningfulProgress()) {
-            showToast('已自動載入上次實驗進度（圖鑑 ' + state.unlockedRecipes.length + '/26）', 'info');
+            showToast('已載入本機實驗快取（圖鑑 ' + state.unlockedRecipes.length + '/26），正在連線雲端...', 'info');
           }
+          initFirebaseCloudSync();
         } catch (err) {
           // 發生例外時仍嘗試渲染基本介面，避免畫面空白
           try {
